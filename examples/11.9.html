@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Plasma proteomics biomarker discovery workflow</title>
+<link rel="stylesheet" href="diagram-kit/diagram.css">
+<style>
+  body { margin: 0; }
+  .dg { width: 183mm; }
+  .story { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .zone { display: flex; flex-direction: column; }
+  .zone-head { display: flex; align-items: center; gap: 6px; }
+  .pair { flex: 1; display: flex; align-items: flex-start; justify-content: space-evenly; gap: 16px; padding-top: 8px; }
+  .ill { --s: 50px; }
+  .ill.wide { --w: 64px; --s: 50px; }   /* wide instrument from the icon library */
+  .qc { margin-top: 10px; display: flex; align-items: center; gap: 8px; position: relative; z-index: 1; }
+  .qc .ill { --s: 26px; flex-direction: row; gap: 6px; }
+  .qc .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+</style>
+</head><body>
+<div class="dg illus">
+  <div class="story">
+
+    <div class="zone t-rose" id="z1">
+      <div class="zone-head"><span class="step">1</span>Cohort &amp; sampling</div>
+      <div class="pair">
+        <!-- icon library: hi-people (Health Icons, CC0), from scripts/icons.py get hi-people --tone rose (renamed people.svg) -->
+        <div class="ill t-rose" id="i1"><img src="icons/people.svg" alt="cohort"><span class="cap">Cohort<span class="sub">case–control</span></span></div>
+        <!-- icon library: bio-tube-blood (Bioicons, CC BY 4.0, attributed in the caption), renamed tube.svg -->
+        <div class="ill t-rose" id="i2"><img src="icons/tube.svg" alt="plasma tube"><span class="cap">Plasma<span class="sub">biobank</span></span></div>
+      </div>
+    </div>
+
+    <div class="zone t-amber" id="z2">
+      <div class="zone-head"><span class="step">2</span>Sample preparation</div>
+      <div class="pair">
+        <div class="ill t-amber" data-illus="scissors" id="i3"><span class="cap">Digestion<span class="sub">trypsin</span></span></div>
+        <div class="ill t-amber" data-illus="plate" id="i4"><span class="cap">Clean-up<span class="sub">96-well SPE</span></span></div>
+      </div>
+    </div>
+
+    <div class="zone t-blue" id="z3">
+      <div class="zone-head"><span class="step">3</span>Mass spectrometry</div>
+      <div class="pair">
+        <!-- icon library: bio-mass-spectrometer-ms (Bioicons, CC0), tinted blue, renamed ms.svg -->
+        <div class="ill wide t-blue" id="i5"><img src="icons/ms.svg" alt="mass spectrometer"><span class="cap">LC–MS/MS<span class="sub">DIA</span></span></div>
+        <div class="ill t-blue" data-illus="spectrum" id="i6"><span class="cap">Spectra<span class="sub">peptide IDs</span></span></div>
+      </div>
+    </div>
+
+    <div class="zone t-violet" id="z4">
+      <div class="zone-head"><span class="step">4</span>Data analysis</div>
+      <div class="pair">
+        <div class="ill t-violet" data-illus="volcano" id="i7"><span class="cap">Differential<span class="sub">abundance</span></span></div>
+        <div class="ill t-violet" data-illus="roc" id="i8"><span class="cap">Panel<span class="sub">validation</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qc">
+    <div class="ill t-slate" data-illus="checklist"><span class="cap">Quality control</span></div>
+    <div class="chips">
+      <span class="pill t-slate">randomised run order</span>
+      <span class="pill t-slate">pooled QC samples</span>
+      <span class="pill t-slate">retention-time standards</span>
+      <span class="pill t-slate">batch-effect check</span>
+    </div>
+  </div>
+
+  <div class="caption"><b>Figure 1.</b>&#160;&#160;Schematic workflow of plasma proteomics for biomarker discovery. (1) Plasma is collected from a case–control cohort and stored under a common protocol. (2) Proteins are reduced, alkylated and digested with trypsin; peptides are desalted on 96-well solid-phase extraction plates. (3) Peptides are separated by liquid chromatography and analysed by tandem mass spectrometry in data-independent acquisition (DIA) mode. (4) Differentially abundant proteins are selected and a candidate panel is validated in an independent cohort. Plot icons are illustrative and do not show results. Icons: tube blood by Helicase 11, CC BY 4.0 (via Bioicons; recoloured).</div>
+
+  <script type="application/json" class="dg-edges-data">
+  [
+    {"from": "i1", "to": "i2", "fromSide": "r", "toSide": "l", "tone": "rose"},
+    {"from": "z1", "to": "z2", "fromSide": "r", "toSide": "l", "tone": "slate", "width": 2.2},
+    {"from": "i3", "to": "i4", "fromSide": "r", "toSide": "l", "tone": "amber"},
+    {"from": "z2", "to": "z3", "fromSide": "r", "toSide": "l", "tone": "slate", "width": 2.2},
+    {"from": "i5", "to": "i6", "fromSide": "r", "toSide": "l", "tone": "blue"},
+    {"from": "z3", "to": "z4", "fromSide": "r", "toSide": "l", "tone": "slate", "width": 2.2},
+    {"from": "i7", "to": "i8", "fromSide": "r", "toSide": "l", "tone": "violet"}
+  ]
+  </script>
+</div>
+<script src="diagram-kit/diagram.js"></script>
+</body></html>

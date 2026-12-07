@@ -1,0 +1,10 @@
+node_modules/
+package-lock.json
+output/
+__pycache__/
+*.pyc
+_sheet*
+.DS_Store
+Thumbs.db
+*.zip
+!assets/icons/icons.zip

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<title>Vision Transformer 方法图</title>
+<link rel="stylesheet" href="diagram-kit/diagram.css">
+<style>
+  body { margin: 0; }
+  .dg { width: 183mm; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 178px; column-gap: 30px; align-items: stretch; }
+  .panel { position: relative; }
+  .panel > .panel-label { position: absolute; left: -2px; top: -2px; }
+
+  /* ---- (a) overview: 7 token columns, rows drawn bottom-to-top ---- */
+  .ov {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: auto auto auto auto auto auto;
+    column-gap: 8px; row-gap: 26px; padding: 18px 0 0 0;
+  }
+  .ov > * { justify-self: center; align-self: center; }
+  .r1 { grid-row: 1; } .r2 { grid-row: 2; } .r3 { grid-row: 3; } .r4 { grid-row: 4; } .r5 { grid-row: 5; } .r6 { grid-row: 6; }
+  .span-all { grid-column: 1 / 8; justify-self: stretch; }
+  .span-p { grid-column: 2 / 8; justify-self: stretch; }
+  .c1 { grid-column: 1; } .c2 { grid-column: 2; } .c3 { grid-column: 3; } .c4 { grid-column: 4; }
+  .c5 { grid-column: 5; } .c6 { grid-column: 6; } .c7 { grid-column: 7; }
+
+  .bar { justify-content: center; min-height: 26px; }
+  .bar .nm { font-size: var(--fs-node); }
+
+  /* Token = position embedding (index) + patch / class embedding. */
+  .tok { display: flex; align-items: stretch; gap: 0; position: relative; z-index: 1; }
+  .tok .pos, .tok .emb { display: grid; place-items: center; height: 20px; font-size: 9.5px; color: #111; }
+  .tok .pos { width: 15px; background: #E1D5E7; border: 0.8px solid #9673A6; border-right: none; }
+  .tok .emb { width: 30px; background: #F8CECC; border: 0.8px solid #B85450; }
+  .tok.cls .emb { background: #FFFFFF; border-color: #333333; font-size: 12px; }
+
+  /* Abstract input "image" made from gradients; each patch shows one tile of it. */
+  .img-bg {
+    background:
+      radial-gradient(circle at 72% 30%, #F2C14E 0 11%, transparent 12%),
+      radial-gradient(ellipse 60% 45% at 30% 100%, #5C8D4A 0 60%, transparent 61%),
+      radial-gradient(ellipse 70% 40% at 85% 100%, #7FAF6A 0 60%, transparent 61%),
+      linear-gradient(180deg, #A9D2EE 0%, #D8ECF7 62%, #9CC58A 62%, #86B874 100%);
+  }
+  .image { width: 54px; height: 36px; border: 0.8px solid #333; position: relative; z-index: 1; }
+  .image-grid { position: absolute; inset: 0; background-image:
+      linear-gradient(90deg, transparent 33.1%, #FFFFFF 33.1% 33.9%, transparent 33.9% 66.4%, #FFFFFF 66.4% 67.2%, transparent 67.2%),
+      linear-gradient(180deg, transparent 49.4%, #FFFFFF 49.4% 50.6%, transparent 50.6%); }
+  .patch { width: 26px; height: 26px; border: 0.8px solid #333; position: relative; z-index: 1; background-size: 300% 200%; }
+  .p1 { background-position: 0% 0%; }   .p2 { background-position: 50% 0%; }   .p3 { background-position: 100% 0%; }
+  .p4 { background-position: 0% 100%; } .p5 { background-position: 50% 100%; } .p6 { background-position: 100% 100%; }
+  .under { font-size: var(--fs-sub); color: var(--muted); text-align: center; margin-top: 3px; white-space: nowrap; }
+  .stackcell { display: flex; flex-direction: column; align-items: center; }
+
+  /* ---- (b) encoder block: vertical, bottom-to-top ---- */
+  .blk { display: flex; flex-direction: column; align-items: center; gap: 11px; padding-top: 18px; }
+  .blk .node { width: 120px; min-height: 24px; padding: 3px 6px; }
+  .enc { position: relative; display: flex; flex-direction: column; align-items: center; gap: 11px; --zone-pad: 10px 30px 8px 26px; }
+  .Lx { position: absolute; left: -30px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #111; }
+</style>
+</head><body>
+<div class="dg academic sans">
+  <div class="wrap">
+
+    <!-- ===================== (a) ===================== -->
+    <div class="panel">
+      <span class="panel-label">(a)</span>
+      <div class="ov">
+        <!-- r1: output -->
+        <div class="lbl r1 c1" id="out-a">Class</div>
+        <!-- r2: MLP head -->
+        <div class="node t-amber r2 c1" id="head" style="min-height:24px;padding:3px 6px"><span class="tx"><span class="nm">MLP Head</span></span></div>
+        <!-- r3: encoder -->
+        <div class="node t-yellow key bar r3 span-all" id="enc-a"><span class="tx"><span class="nm">Transformer Encoder</span></span></div>
+        <!-- r4: tokens with position embeddings -->
+        <div class="tok cls r4 c1" id="t0"><span class="pos">0</span><span class="emb">*</span></div>
+        <div class="tok r4 c2" id="t1"><span class="pos">1</span><span class="emb"></span></div>
+        <div class="tok r4 c3" id="t2"><span class="pos">2</span><span class="emb"></span></div>
+        <div class="tok r4 c4" id="t3"><span class="pos">3</span><span class="emb"></span></div>
+        <div class="tok r4 c5" id="t4"><span class="pos">4</span><span class="emb"></span></div>
+        <div class="tok r4 c6" id="t5"><span class="pos">5</span><span class="emb"></span></div>
+        <div class="tok r4 c7" id="t6"><span class="pos">6</span><span class="emb"></span></div>
+        <!-- r5: projection -->
+        <div class="note r5 c1" style="text-align:center;font-style:normal;line-height:1.3" id="cls-note">[class]<br>embedding</div>
+        <div class="node t-rose bar r5 span-p" id="proj"><span class="tx"><span class="nm">Linear Projection of Flattened Patches</span></span></div>
+        <!-- r6: image and patches -->
+        <div class="stackcell r6 c1"><div class="image img-bg" id="img"><span class="image-grid"></span></div><div class="under"><span class="m">x</span></div></div>
+        <div class="stackcell r6 c2"><div class="patch img-bg p1" id="p1"></div><div class="under"><span class="m">x</span><span class="ss"><sup>1</sup><sub>p</sub></span></div></div>
+        <div class="stackcell r6 c3"><div class="patch img-bg p2" id="p2"></div><div class="under"><span class="m">x</span><span class="ss"><sup>2</sup><sub>p</sub></span></div></div>
+        <div class="stackcell r6 c4"><div class="patch img-bg p3" id="p3"></div><div class="under"><span class="m">x</span><span class="ss"><sup>3</sup><sub>p</sub></span></div></div>
+        <div class="stackcell r6 c5"><div class="patch img-bg p4" id="p4"></div><div class="under"><span class="m">x</span><span class="ss"><sup>4</sup><sub>p</sub></span></div></div>
+        <div class="stackcell r6 c6"><div class="patch img-bg p5" id="p5"></div><div class="under"><span class="m">x</span><span class="ss"><sup>5</sup><sub>p</sub></span></div></div>
+        <div class="stackcell r6 c7"><div class="patch img-bg p6" id="p6"></div><div class="under"><span class="m">x</span><span class="ss"><sup>6</sup><sub>p</sub></span></div></div>
+      </div>
+    </div>
+
+    <!-- ===================== (b) ===================== -->
+    <div class="panel">
+      <span class="panel-label">(b)</span>
+      <div class="blk">
+        <div class="lbl" id="out-b"><span class="m">z</span><sub>ℓ</sub></div>
+        <div class="zone enc" id="enc-b">
+          <div class="zone-head side">Transformer Encoder</div>
+          <span class="Lx"><span class="m">L</span> ×</span>
+          <span class="op" id="add2">+</span>
+          <div class="node t-blue" id="mlp"><span class="tx"><span class="nm">MLP</span></span></div>
+          <div class="node t-yellow" id="norm2"><span class="tx"><span class="nm">Norm</span></span></div>
+          <span class="dot" id="j2"></span>
+          <span class="op" id="add1">+</span>
+          <div class="node t-teal" id="mha"><span class="tx"><span class="nm">Multi-Head Attention</span></span></div>
+          <div class="node t-yellow" id="norm1"><span class="tx"><span class="nm">Norm</span></span></div>
+          <span class="dot" id="j1"></span>
+        </div>
+        <div class="node t-rose" id="emb-in"><span class="tx"><span class="nm">Embedded Patches</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="caption"><b>图 3</b>　Vision Transformer（ViT）方法示意（依据 Dosovitskiy 等，ICLR 2021 绘制）。(a) 输入图像 <span class="m">x</span> 被切分为固定大小的图块 <span class="m">x</span><span class="ss"><sup><span class="m">i</span></sup><sub>p</sub></span>，展平后经线性投影得到图块嵌入（红），与可学习的 [class] 嵌入（*）一起加上位置嵌入（紫色编号），送入 Transformer 编码器；分类由 [class] 位置的输出经 MLP 头给出。(b) 编码器模块：先归一化（Norm）再进入多头自注意力与 MLP 子层，两个子层各带残差连接（左侧旁路），共堆叠 <span class="m">L</span> 层。</div>
+
+  <script type="application/json" class="dg-edges-data">
+  [
+    {"from": "img", "to": "p1", "fromSide": "r", "toSide": "l"},
+    {"from": "p1", "to": "proj", "fromSide": "t", "toSide": "b", "toAt": 0.0833},
+    {"from": "p2", "to": "proj", "fromSide": "t", "toSide": "b", "toAt": 0.25},
+    {"from": "p3", "to": "proj", "fromSide": "t", "toSide": "b", "toAt": 0.4167},
+    {"from": "p4", "to": "proj", "fromSide": "t", "toSide": "b", "toAt": 0.5833},
+    {"from": "p5", "to": "proj", "fromSide": "t", "toSide": "b", "toAt": 0.75},
+    {"from": "p6", "to": "proj", "fromSide": "t", "toSide": "b", "toAt": 0.9167},
+    {"from": "proj", "to": "t1", "fromSide": "t", "toSide": "b", "fromAt": 0.0833, "toAt": 0.67},
+    {"from": "proj", "to": "t2", "fromSide": "t", "toSide": "b", "fromAt": 0.25, "toAt": 0.67},
+    {"from": "proj", "to": "t3", "fromSide": "t", "toSide": "b", "fromAt": 0.4167, "toAt": 0.67},
+    {"from": "proj", "to": "t4", "fromSide": "t", "toSide": "b", "fromAt": 0.5833, "toAt": 0.67},
+    {"from": "proj", "to": "t5", "fromSide": "t", "toSide": "b", "fromAt": 0.75, "toAt": 0.67},
+    {"from": "proj", "to": "t6", "fromSide": "t", "toSide": "b", "fromAt": 0.9167, "toAt": 0.67},
+    {"from": "cls-note", "to": "t0", "fromSide": "t", "toSide": "b", "toAt": 0.67},
+    {"from": "t0", "to": "enc-a", "fromSide": "t", "toSide": "b", "toAt": 0.0714},
+    {"from": "t1", "to": "enc-a", "fromSide": "t", "toSide": "b", "toAt": 0.2143},
+    {"from": "t2", "to": "enc-a", "fromSide": "t", "toSide": "b", "toAt": 0.3571},
+    {"from": "t3", "to": "enc-a", "fromSide": "t", "toSide": "b", "toAt": 0.5},
+    {"from": "t4", "to": "enc-a", "fromSide": "t", "toSide": "b", "toAt": 0.6429},
+    {"from": "t5", "to": "enc-a", "fromSide": "t", "toSide": "b", "toAt": 0.7857},
+    {"from": "t6", "to": "enc-a", "fromSide": "t", "toSide": "b", "toAt": 0.9286},
+    {"from": "enc-a", "to": "head", "fromSide": "t", "toSide": "b", "fromAt": 0.0714},
+    {"from": "head", "to": "out-a", "fromSide": "t", "toSide": "b"},
+
+    {"from": "emb-in", "to": "j1", "fromSide": "t", "toSide": "b", "arrow": "none", "gap": 0},
+    {"from": "j1", "to": "norm1", "fromSide": "t", "toSide": "b"},
+    {"from": "norm1", "to": "mha", "fromSide": "t", "toSide": "b"},
+    {"from": "mha", "to": "add1", "fromSide": "t", "toSide": "b"},
+    {"from": "j1", "to": "add1", "fromSide": "l", "toSide": "l", "loop": 63},
+    {"from": "add1", "to": "j2", "fromSide": "t", "toSide": "b", "arrow": "none", "gap": 0},
+    {"from": "j2", "to": "norm2", "fromSide": "t", "toSide": "b"},
+    {"from": "norm2", "to": "mlp", "fromSide": "t", "toSide": "b"},
+    {"from": "mlp", "to": "add2", "fromSide": "t", "toSide": "b"},
+    {"from": "j2", "to": "add2", "fromSide": "l", "toSide": "l", "loop": 63},
+    {"from": "add2", "to": "out-b", "fromSide": "t", "toSide": "b"}
+  ]
+  </script>
+</div>
+<script src="diagram-kit/diagram.js"></script>
+</body></html>

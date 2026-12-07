@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<title>科研模式任务流程（学术风格）</title>
+<link rel="stylesheet" href="diagram-kit/diagram.css">
+<style>
+  body { margin: 0; }
+  .dg { width: 183mm; }
+  .lanes {
+    position: relative;
+    display: grid;
+    grid-template-columns: 30px repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    column-gap: 16px;
+  }
+  /* Swimlanes: hairline bands, no colour fills. */
+  .lane-bg { grid-column: 1 / -1; border-top: 0.8px solid #333; }
+  .lane-bg.l1 { grid-row: 1; }
+  .lane-bg.l2 { grid-row: 2; border-top-style: dashed; border-top-color: #888; }
+  .lane-bg.l3 { grid-row: 3; border-top-style: dashed; border-top-color: #888; border-bottom: 0.8px solid #333; }
+  .lane-label {
+    grid-column: 1; align-self: stretch; display: flex; align-items: center; justify-content: center;
+    writing-mode: vertical-rl; letter-spacing: 0.3em; font-size: var(--fs-zone); font-weight: 700; color: var(--ink);
+    border-right: 0.8px solid #333;
+  }
+  .cell { display: flex; align-items: center; justify-content: center; padding: 14px 0; min-height: 80px; }
+  .r1 { grid-row: 1; } .r2 { grid-row: 2; } .r3 { grid-row: 3; }
+  .c1 { grid-column: 2; } .c2 { grid-column: 3; } .c3 { grid-column: 4; } .c4 { grid-column: 5; } .c5 { grid-column: 6; padding-right: 8px; }
+  .node { width: 100%; }
+  .node .nm, .node .ds { white-space: nowrap; }
+  .tools { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+  .tools .node { min-height: 22px; padding: 2px 6px; }
+  .tools .node .nm { font-size: var(--fs-sub); }
+</style>
+</head><body>
+<div class="dg academic">
+  <div class="lanes">
+    <div class="lane-bg l1"></div>
+    <div class="lane-bg l2"></div>
+    <div class="lane-bg l3"></div>
+    <div class="lane-label r1">用户</div>
+    <div class="lane-label r2">智能体</div>
+    <div class="lane-label r3">评审</div>
+
+    <div class="cell r1 c1"><div class="terminal" id="start">提交任务 <span class="m">&nbsp;q</span></div></div>
+    <div class="cell r1 c5"><div class="node t-teal key" id="deliver"><span class="tx"><span class="nm">交付 <span class="m">a</span><sup>*</sup></span><span class="ds">答案、产物、评审记录</span></span></div></div>
+
+    <div class="cell r2 c1"><div class="node t-blue" id="plan"><span class="tx"><span class="nm">理解与规划</span><span class="ds">拆解子任务</span></span></div></div>
+    <div class="cell r2 c2">
+      <div class="tools" id="tools">
+        <div class="node t-white"><span class="tx"><span class="nm">学术数据库</span></span></div>
+        <div class="node t-white"><span class="tx"><span class="nm">网页检索</span></span></div>
+        <div class="node t-white"><span class="tx"><span class="nm">计算与绘图</span></span></div>
+      </div>
+    </div>
+    <div class="cell r2 c3"><div class="node t-blue" id="draft"><span class="tx"><span class="nm">撰写初稿 <span class="m">a</span><sub>0</sub></span><span class="ds">答案与产物</span></span></div></div>
+    <div class="cell r2 c4"><div class="node t-rose" id="revise"><span class="tx"><span class="nm">修订 <span class="m">a</span><sub><span class="m">k</span>+1</sub></span><span class="ds">正文与产物同步</span></span></div></div>
+
+    <div class="cell r3 c3"><div class="node t-amber" id="review"><span class="tx"><span class="nm">独立核对</span><span class="ds">结论、引用、数值</span></span></div></div>
+    <div class="cell r3 c4"><div class="decision t-amber" id="decide"><span class="nm">存在警告？</span></div></div>
+  </div>
+
+  <div class="caption"><b>图 2</b>　科研模式任务流程（建议版）。实线为主流程，虚线为修订后的复核回路。在 0.2.13 的实测中，评审给出警告后答案并未修订（例：PubMed 页面被验证码拦截，答案仍称“经 PubMed 核实”）；建议的流程将警告返回智能体修订，并在修订完成前不向用户展示正文。</div>
+
+  <script type="application/json" class="dg-edges-data">
+  [
+    {"from": "start",  "to": "plan",    "fromSide": "b", "toSide": "t"},
+    {"from": "plan",   "to": "tools",   "fromSide": "r", "toSide": "l"},
+    {"from": "tools",  "to": "draft",   "fromSide": "r", "toSide": "l"},
+    {"from": "draft",  "to": "review",  "fromSide": "b", "toSide": "t", "label": "提交审校"},
+    {"from": "review", "to": "decide",  "fromSide": "r", "toSide": "l"},
+    {"from": "decide", "to": "revise",  "fromSide": "t", "toSide": "b", "toAt": 0.62, "label": "是"},
+    {"from": "revise", "to": "review",  "fromSide": "b", "toSide": "r", "fromAt": 0.06, "toAt": 0.2, "style": "dashed"},
+    {"from": "decide", "to": "deliver", "fromSide": "r", "toSide": "b", "label": "否"}
+  ]
+  </script>
+</div>
+<script src="diagram-kit/diagram.js"></script>
+</body></html>

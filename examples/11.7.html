@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<title>自驱动实验室闭环（期刊插画风，AI4S）</title>
+<link rel="stylesheet" href="diagram-kit/diagram.css">
+<style>
+  body { margin: 0; }
+  .dg { width: 183mm; }
+  .story { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .zone { display: flex; flex-direction: column; }
+  .zone-head { display: flex; align-items: center; gap: 6px; }
+  .pair { flex: 1; display: flex; align-items: center; justify-content: space-evenly; gap: 16px; padding-top: 6px; }
+  .ill { --s: 54px; }
+  .loopnote { margin-top: 30px; text-align: center; font-size: 10px; font-weight: 650; color: var(--ink); position: relative; z-index: 1; }
+  .loopnote .sub { font-weight: 400; color: var(--muted); }
+</style>
+</head><body>
+<div class="dg illus">
+  <div class="story">
+    <div class="zone t-violet" id="z1">
+      <div class="zone-head"><span class="step">1</span>AI 设计</div>
+      <div class="pair">
+        <div class="ill t-violet" data-illus="network" id="i1"><span class="cap">生成 / 代理模型</span></div>
+        <div class="ill t-violet" data-illus="molecule" id="i2"><span class="cap">候选材料<span class="sub">配方与工艺</span></span></div>
+      </div>
+    </div>
+    <div class="zone t-amber" id="z2">
+      <div class="zone-head"><span class="step">2</span>自动合成</div>
+      <div class="pair">
+        <div class="ill t-amber" data-illus="robot" id="i3"><span class="cap">机械臂<span class="sub">配液、加热</span></span></div>
+        <div class="ill t-amber" data-illus="flask" id="i4"><span class="cap">样品</span></div>
+      </div>
+    </div>
+    <div class="zone t-blue" id="z3">
+      <div class="zone-head"><span class="step">3</span>在线表征</div>
+      <div class="pair">
+        <div class="ill t-blue" data-illus="microscope" id="i5"><span class="cap">表征仪器</span></div>
+        <div class="ill t-blue" data-illus="crystal" id="i6"><span class="cap">结构与性能<span class="sub">衍射、光谱</span></span></div>
+      </div>
+    </div>
+    <div class="zone t-green" id="z4">
+      <div class="zone-head"><span class="step">4</span>学习与决策</div>
+      <div class="pair">
+        <div class="ill t-green" data-illus="chart" id="i7"><span class="cap">数据入库</span></div>
+        <div class="ill t-green" data-illus="field" id="i8"><span class="cap">更新代理模型<span class="sub">不确定性估计</span></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="loopnote">下一轮候选　<span class="sub">主动学习 / 贝叶斯优化选择信息量最大的实验</span></div>
+
+  <div class="caption"><b>图 4</b>　自驱动实验室（self-driving laboratory）的“设计—合成—表征—学习”闭环示意。① 模型提出候选材料及工艺参数；② 机器人平台自动完成合成；③ 在线表征获得结构与性能数据；④ 数据更新代理模型，并按采集函数挑选下一轮实验，循环直至达到目标性能。</div>
+
+  <script type="application/json" class="dg-edges-data">
+  [
+    {"from": "i1", "to": "i2", "fromSide": "r", "toSide": "l", "tone": "violet"},
+    {"from": "z1", "to": "z2", "fromSide": "r", "toSide": "l", "tone": "slate", "width": 2.2},
+    {"from": "i3", "to": "i4", "fromSide": "r", "toSide": "l", "tone": "amber"},
+    {"from": "z2", "to": "z3", "fromSide": "r", "toSide": "l", "tone": "slate", "width": 2.2},
+    {"from": "i5", "to": "i6", "fromSide": "r", "toSide": "l", "tone": "blue"},
+    {"from": "z3", "to": "z4", "fromSide": "r", "toSide": "l", "tone": "slate", "width": 2.2},
+    {"from": "i7", "to": "i8", "fromSide": "r", "toSide": "l", "tone": "green"},
+    {"from": "z4", "to": "z1", "fromSide": "b", "toSide": "b", "loop": 18, "tone": "green", "width": 2.2}
+  ]
+  </script>
+</div>
+<script src="diagram-kit/diagram.js"></script>
+</body></html>

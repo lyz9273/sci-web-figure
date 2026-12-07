@@ -1,0 +1,459 @@
+/* diagram-kit — design tokens and components for architecture diagrams,
+   flowcharts and graphical abstracts. Print-safe: no shadows, no blur. */
+
+.dg {
+  /* ---- Type ---- */
+  --font: "Segoe UI", "Inter", "Helvetica Neue", Arial, "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --mono: "Cascadia Mono", "JetBrains Mono", Consolas, "SF Mono", monospace;
+  --fs-title: 15px;   /* figure title          ~11 pt */
+  --fs-zone: 10.5px;  /* zone headers          ~8 pt  */
+  --fs-node: 11px;    /* node titles           ~8 pt  */
+  --fs-sub: 9.5px;    /* node subtitles, edges ~7 pt  */
+  --fs-tiny: 8.5px;   /* footnotes, legends    ~6.4 pt */
+
+  /* ---- Neutrals ---- */
+  --ink: #0F172A;
+  --text: #334155;
+  --muted: #64748B;
+  --line: #94A3B8;
+  --hair: #E2E8F0;
+  --canvas: #FFFFFF;
+  --zone-bg: #F8FAFC;
+
+  /* ---- Semantic hues: strong / border / tint ---- */
+  --blue: #2563EB;   --blue-b: #BFDBFE;   --blue-t: #EFF6FF;
+  --teal: #0D9488;   --teal-b: #99F6E4;   --teal-t: #F0FDFA;
+  --violet: #7C3AED; --violet-b: #DDD6FE; --violet-t: #F5F3FF;
+  --amber: #D97706;  --amber-b: #FDE68A;  --amber-t: #FFFBEB;
+  --rose: #E11D48;   --rose-b: #FECDD3;   --rose-t: #FFF1F2;
+  --slate: #475569;  --slate-b: #CBD5E1;  --slate-t: #F1F5F9;
+
+  /* ---- Geometry ---- */
+  --u: 8px;            /* spacing unit: every gap is a multiple */
+  --r-node: 8px;
+  --r-zone: 12px;
+  --stroke: 1px;
+  --edge: 1.25px;
+
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--canvas);
+  padding: calc(var(--u) * 2);
+  box-sizing: border-box;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.3;
+}
+.dg *, .dg *::before, .dg *::after { box-sizing: border-box; }
+
+/* Tone helpers: put one on a zone, node, pill or edge to pick its hue. */
+.dg .t-blue   { --c: var(--blue);   --cb: var(--blue-b);   --ct: var(--blue-t); }
+.dg .t-teal   { --c: var(--teal);   --cb: var(--teal-b);   --ct: var(--teal-t); }
+.dg .t-violet { --c: var(--violet); --cb: var(--violet-b); --ct: var(--violet-t); }
+.dg .t-amber  { --c: var(--amber);  --cb: var(--amber-b);  --ct: var(--amber-t); }
+.dg .t-rose   { --c: var(--rose);   --cb: var(--rose-b);   --ct: var(--rose-t); }
+.dg .t-slate, .dg .zone, .dg .node { --c: var(--slate); --cb: var(--slate-b); --ct: var(--slate-t); }
+.dg .zone.t-blue, .dg .node.t-blue { --c: var(--blue); --cb: var(--blue-b); --ct: var(--blue-t); }
+.dg .zone.t-teal, .dg .node.t-teal { --c: var(--teal); --cb: var(--teal-b); --ct: var(--teal-t); }
+.dg .zone.t-violet, .dg .node.t-violet { --c: var(--violet); --cb: var(--violet-b); --ct: var(--violet-t); }
+.dg .zone.t-amber, .dg .node.t-amber { --c: var(--amber); --cb: var(--amber-b); --ct: var(--amber-t); }
+.dg .zone.t-rose, .dg .node.t-rose { --c: var(--rose); --cb: var(--rose-b); --ct: var(--rose-t); }
+
+/* ---- Figure header ---- */
+.dg .dg-title { font-size: var(--fs-title); font-weight: 650; color: var(--ink); letter-spacing: -0.01em; margin: 0 0 2px; }
+.dg .dg-sub { font-size: var(--fs-sub); color: var(--muted); margin: 0 0 calc(var(--u) * 2); }
+
+/* ---- Layout primitives ---- */
+.dg .row { display: flex; gap: calc(var(--u) * 2); align-items: stretch; }
+.dg .col { display: flex; flex-direction: column; gap: calc(var(--u) * 1.5); }
+.dg .grid { display: grid; gap: calc(var(--u) * 2); }
+.dg .center { align-items: center; justify-content: center; }
+.dg .grow { flex: 1 1 0; min-width: 0; }
+
+/* ---- Zone: a labelled region (layer, process, stage, swimlane) ---- */
+.dg .zone {
+  position: relative;
+  background: var(--ct);
+  border: var(--stroke) solid var(--cb);
+  border-radius: var(--r-zone);
+  /* Override per figure with --zone-pad (theme rules are more specific than page classes). */
+  padding: var(--zone-pad, calc(var(--u) * 3.5) calc(var(--u) * 1.5) calc(var(--u) * 1.5));
+}
+.dg .zone.plain { background: var(--zone-bg); border-color: var(--hair); }
+.dg .zone.dashed { border-style: dashed; }
+.dg .zone > .zone-head {
+  position: absolute; left: calc(var(--u) * 1.5); top: calc(var(--u) * 1);
+  display: flex; align-items: center; gap: 6px;
+  font-size: var(--fs-zone); font-weight: 650; color: var(--c); letter-spacing: 0.02em;
+}
+.dg .zone > .zone-head .meta { font-weight: 450; color: var(--muted); letter-spacing: 0; }
+.dg .zone > .zone-head svg { width: 12px; height: 12px; }
+
+/* ---- Node: the main building block ---- */
+.dg .node {
+  position: relative;
+  display: flex; align-items: center; gap: calc(var(--u) * 1);
+  background: var(--canvas);
+  border: var(--stroke) solid var(--cb);
+  border-radius: var(--r-node);
+  padding: calc(var(--u) * 1) calc(var(--u) * 1.25);
+  min-height: 40px;
+}
+.dg .node .ic {
+  flex: none; width: 24px; height: 24px; border-radius: 6px;
+  display: grid; place-items: center;
+  background: var(--ct); color: var(--c);
+}
+.dg .node .ic svg { width: 14px; height: 14px; }
+.dg .node .tx { display: flex; flex-direction: column; min-width: 0; }
+.dg .node .nm { font-size: var(--fs-node); font-weight: 600; color: var(--ink); white-space: nowrap; }
+.dg .node .ds { font-size: var(--fs-sub); color: var(--muted); }
+.dg .node .ds code, .dg code { font-family: var(--mono); font-size: 0.92em; color: var(--text); }
+/* Emphasis: filled with the tone tint and a stronger border. */
+.dg .node.key { background: var(--ct); border-color: var(--c); }
+.dg .node.key .ic { background: var(--c); color: #fff; }
+/* Solid: inverted, for the single most important element. */
+.dg .node.solid { background: var(--c); border-color: var(--c); }
+.dg .node.solid .nm { color: #fff; }
+.dg .node.solid .ds { color: rgba(255,255,255,0.8); }
+.dg .node.solid .ic { background: rgba(255,255,255,0.18); color: #fff; }
+/* Ghost: external or optional parts. */
+.dg .node.ghost { background: transparent; border-style: dashed; }
+.dg .node.compact { min-height: 30px; padding: 5px 9px; }
+.dg .node.vertical { flex-direction: column; text-align: center; gap: 5px; padding: 10px 8px; }
+.dg .node.vertical .tx { align-items: center; }
+
+/* Stack: e.g. N processes / model layers drawn as a card pile. */
+.dg .stack { position: relative; }
+.dg .stack::before, .dg .stack::after {
+  content: ""; position: absolute; inset: 0; border: var(--stroke) solid var(--cb); border-radius: var(--r-node); background: var(--canvas);
+}
+.dg .stack::before { transform: translate(6px, 6px); opacity: 0.55; }
+.dg .stack::after { transform: translate(3px, 3px); opacity: 0.8; }
+.dg .stack > .node { z-index: 1; }
+
+/* Data store: cylinder shape. */
+.dg .store { position: relative; padding-top: 14px; }
+.dg .store > .node { border-radius: 4px 4px 50% 50% / 4px 4px 10px 10px; padding-top: 12px; }
+.dg .store::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 18px; z-index: 2;
+  border: var(--stroke) solid var(--cb); border-radius: 50%; background: var(--ct);
+}
+
+/* Decision diamond (flowcharts). */
+.dg .decision { position: relative; width: 108px; height: 64px; display: grid; place-items: center; }
+.dg .decision > svg.dia { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dg .decision .nm { position: relative; font-size: var(--fs-sub); font-weight: 600; color: var(--ink); text-align: center; max-width: 70%; line-height: 1.2; }
+
+/* Terminal (start / end) and step badge. */
+.dg .terminal {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 999px; padding: 6px 14px; font-size: var(--fs-node); font-weight: 600;
+  background: var(--ink); color: #fff;
+}
+.dg .terminal.light { background: var(--canvas); color: var(--ink); border: var(--stroke) solid var(--line); }
+.dg .step {
+  flex: none; width: 18px; height: 18px; border-radius: 50%;
+  display: inline-grid; place-items: center;
+  font-size: 9.5px; font-weight: 700; color: #fff; background: var(--c, var(--ink));
+}
+
+/* Pills: tags, chips, edge labels. */
+.dg .pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: var(--fs-tiny); font-weight: 550; color: var(--c, var(--muted));
+  background: var(--ct, var(--slate-t)); border: var(--stroke) solid var(--cb, var(--hair));
+  border-radius: 999px; padding: 1px 7px; white-space: nowrap;
+}
+.dg .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* Annotations and legend. */
+.dg .note { font-size: var(--fs-tiny); color: var(--muted); }
+.dg .legend { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 2); font-size: var(--fs-tiny); color: var(--muted); margin-top: calc(var(--u) * 1.5); }
+.dg .legend .k { display: inline-flex; align-items: center; gap: 6px; }
+.dg .legend svg { width: 26px; height: 8px; }
+
+/* ---- Edges (drawn by diagram.js) ---- */
+.dg > svg.dg-edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 0; }
+.dg .edge-label {
+  position: absolute; z-index: 4; transform: translate(-50%, -50%);
+  font-size: var(--fs-tiny); font-weight: 550; color: var(--c, var(--muted)); white-space: nowrap;
+  background: var(--canvas); border: var(--stroke) solid var(--cb, var(--hair)); border-radius: 999px; padding: 0 6px; line-height: 15px;
+}
+.dg .node, .dg .decision, .dg .terminal, .dg .store, .dg .stack { z-index: 1; position: relative; }
+/* Free-standing text must be positioned too, or a positioned zone painted later will cover it. */
+.dg .note, .dg .pill, .dg .chips, .dg .legend, .dg .dg-title, .dg .dg-sub, .dg .lane-label { position: relative; z-index: 1; }
+
+/* =====================================================================
+   ACADEMIC THEME — <div class="dg academic">
+   Looks like a figure in a journal or conference paper: serif type,
+   pastel blocks with thin same-hue outlines, black hairline arrows,
+   dashed grouping boxes, math-style labels, no icons, no UI chrome.
+   ===================================================================== */
+.dg.academic {
+  --font: "Times New Roman", "STIX Two Text", "CMU Serif", "SimSun", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --fs-title: 12px; --fs-zone: 10.5px; --fs-node: 11px; --fs-sub: 9.5px; --fs-tiny: 9px;
+  --ink: #111111; --text: #222222; --muted: #555555; --line: #333333; --hair: #BBBBBB;
+  --r-node: 2px; --r-zone: 3px;
+  padding: 10px;
+  line-height: 1.25;
+  /* CJK serif fonts have no italic: never fake-slant them. Latin text keeps its true italic. */
+  font-synthesis: none;
+}
+/* Sans variant for venues that prefer Helvetica/Arial (CVPR/NeurIPS style figures). */
+.dg.academic.sans { --font: Helvetica, Arial, "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+
+/* Classic paper palette: pastel fill + darker outline of the same hue. */
+.dg.academic .t-blue,   .dg.academic .zone.t-blue,   .dg.academic .node.t-blue   { --c: #6C8EBF; --cb: #6C8EBF; --ct: #DAE8FC; }
+.dg.academic .t-teal,   .dg.academic .zone.t-teal,   .dg.academic .node.t-teal   { --c: #82B366; --cb: #82B366; --ct: #D5E8D4; }
+.dg.academic .t-amber,  .dg.academic .zone.t-amber,  .dg.academic .node.t-amber  { --c: #D79B00; --cb: #D79B00; --ct: #FFE6CC; }
+.dg.academic .t-rose,   .dg.academic .zone.t-rose,   .dg.academic .node.t-rose   { --c: #B85450; --cb: #B85450; --ct: #F8CECC; }
+.dg.academic .t-violet, .dg.academic .zone.t-violet, .dg.academic .node.t-violet { --c: #9673A6; --cb: #9673A6; --ct: #E1D5E7; }
+.dg.academic .t-yellow, .dg.academic .zone.t-yellow, .dg.academic .node.t-yellow { --c: #D6B656; --cb: #D6B656; --ct: #FFF2CC; }
+.dg.academic .t-slate,  .dg.academic .zone, .dg.academic .node                   { --c: #666666; --cb: #666666; --ct: #F5F5F5; }
+.dg.academic .node.t-white { --c: #333333; --cb: #333333; --ct: #FFFFFF; }
+
+/* Figure text: no big UI title — the caption carries the message. */
+.dg.academic .dg-title { font-size: var(--fs-title); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+.dg.academic .dg-sub { font-size: var(--fs-sub); color: var(--muted); font-style: normal; }
+.dg.academic .caption { position: relative; z-index: 1; margin-top: 10px; font-size: 10px; line-height: 1.4; color: var(--text); text-align: justify; }
+.dg.academic .caption b { font-weight: 700; }
+.dg.academic .panel-label { position: relative; z-index: 1; font-size: 11px; font-weight: 700; color: var(--ink); }
+
+/* Grouping boxes: dashed, unfilled by default; label in plain bold type. */
+.dg.academic .zone { background: transparent; border: 0.8px dashed #777777; border-radius: var(--r-zone); padding: var(--zone-pad, 22px 10px 10px); }
+.dg.academic .zone.filled { background: var(--ct); border-style: solid; border-color: var(--c); }
+.dg.academic .zone.tinted { background: color-mix(in srgb, var(--ct) 45%, #FFFFFF); border-color: var(--c); }
+.dg.academic .zone.solid-line { border-style: solid; }
+.dg.academic .zone.plain { background: transparent; border-color: #999999; }
+.dg.academic .zone > .zone-head { left: 8px; top: 5px; gap: 4px; font-size: var(--fs-zone); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+.dg.academic .zone > .zone-head .meta { font-weight: 400; font-style: normal; color: var(--muted); }
+.dg.academic .zone > .zone-head svg { display: none; }
+
+/* Blocks: centred text in a pastel rectangle, thin outline, no icon chip. */
+.dg.academic .node {
+  justify-content: center; text-align: center; gap: 0;
+  background: var(--ct); border: 0.8px solid var(--c); border-radius: var(--r-node);
+  min-height: 32px; padding: 5px 8px;
+}
+.dg.academic .node .ic { display: none; }
+.dg.academic .node.with-icon .ic { display: grid; background: transparent; width: 16px; height: 16px; color: var(--c); margin-right: 5px; }
+.dg.academic .node .tx { align-items: center; }
+.dg.academic .node .nm { font-weight: 400; color: var(--ink); }
+.dg.academic .node .ds { font-size: var(--fs-sub); color: var(--muted); font-style: normal; }
+.dg.academic .node.key { border-width: 1.4px; }
+.dg.academic .node.solid { background: var(--c); }
+.dg.academic .node.solid .nm { color: #FFFFFF; }
+.dg.academic .node.ghost { background: #FFFFFF; border-style: dashed; }
+.dg.academic .stack::before, .dg.academic .stack::after { border: 0.8px solid var(--c); background: var(--ct); border-radius: var(--r-node); }
+.dg.academic .terminal { background: #FFFFFF; color: var(--ink); border: 0.8px solid #333333; border-radius: 14px; font-weight: 400; padding: 5px 12px; }
+.dg.academic .decision .nm { font-weight: 400; }
+.dg.academic .pill { border-radius: 2px; font-weight: 400; font-style: normal; padding: 0 4px; }
+.dg.academic .note { color: var(--muted); font-style: normal; }
+.dg.academic .legend { color: var(--text); font-size: var(--fs-tiny); }
+.dg.academic .step { background: #FFFFFF; color: var(--ink); border: 0.8px solid #333333; font-weight: 400; }
+.dg.academic .edge-label {
+  border: none; border-radius: 0; background: #FFFFFF; padding: 0 2px; line-height: 13px;
+  font-weight: 400; font-style: normal; color: var(--text);
+}
+
+/* Paper-figure primitives */
+.dg .m { font-family: "Times New Roman", "STIX Two Math", "Cambria Math", serif; font-style: italic; }
+.dg .m sub, .dg .m sup { font-size: 0.72em; }
+.dg .op { /* ⊕ ⊗ σ Σ … */
+  position: relative; z-index: 1; flex: none; width: 20px; height: 20px; border-radius: 50%;
+  display: inline-grid; place-items: center; background: #FFFFFF; border: 0.8px solid #333333;
+  font-size: 13px; line-height: 1; color: #111111;
+}
+.dg .repeat { position: relative; padding-right: 26px; }
+.dg .repeat::after { /* "×N" bracket on the right of a module group */
+  content: attr(data-n); position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  font-family: "Times New Roman", serif; font-style: normal; font-size: 11px; color: #111111;
+}
+.dg .fmap { /* stacked feature maps / tensors; set --w --h on the element */
+  position: relative; z-index: 1; width: var(--w, 34px); height: var(--h, 44px);
+  background: var(--ct, #DAE8FC); border: 0.8px solid var(--c, #6C8EBF);
+  box-shadow: 4px -4px 0 -0.8px var(--ct, #DAE8FC), 4px -4px 0 0 var(--c, #6C8EBF),
+              8px -8px 0 -0.8px var(--ct, #DAE8FC), 8px -8px 0 0 var(--c, #6C8EBF);
+}
+.dg .fmap-label { position: relative; z-index: 1; font-size: var(--fs-sub); text-align: center; margin-top: 4px; }
+
+/* Intentional italics (Latin words only, e.g. names, species, variables): <span class="it">Renderer</span> */
+.dg .it { font-style: italic; }
+
+/* Junction dot: a branch point on a line (residual splits, fan-outs). Give it an id and use it as an edge end. */
+.dg .dot { position: relative; z-index: 1; display: block; width: 5px; height: 5px; border-radius: 50%; background: #222222; margin: 0 auto; flex: none; }
+.dg .dot.hollow { background: #FFFFFF; border: 0.8px solid #222222; }
+/* Plain text label that can be an edge end (inputs/outputs such as z₀, "Class"). */
+.dg .lbl { position: relative; z-index: 1; display: inline-block; font-size: var(--fs-node); color: var(--ink); text-align: center; white-space: nowrap; }
+/* Stacked super/subscript, e.g. x<span class="ss"><sup>i</sup><sub>p</sub></span> */
+.dg .ss { display: inline-flex; flex-direction: column; vertical-align: 0.38em; line-height: 0.95; font-size: 0.7em; margin-left: 1px; text-align: left; }
+.dg .ss sup, .dg .ss sub { font-size: 1em; vertical-align: baseline; line-height: 0.95; }
+/* Zone label set vertically along the right edge (when connectors pass through the top). */
+.dg .zone > .zone-head.side { left: auto; right: 5px; top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; }
+
+/* =====================================================================
+   CONFERENCE THEME — <div class="dg conf">
+   Top-venue method figures (CVPR / NeurIPS / ICLR): saturated-but-soft
+   palette, rounded modules with confident outlines, 3D tensors, inset
+   mini-visualisations, a highlighted "ours" module, colour-coded flows.
+   ===================================================================== */
+.dg.conf {
+  --font: "Helvetica Neue", Helvetica, Arial, "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --fs-title: 13px; --fs-zone: 11px; --fs-node: 11px; --fs-sub: 9.5px; --fs-tiny: 9px;
+  --ink: #1B1F24; --text: #2B3138; --muted: #5F6B76;
+  --r-node: 6px; --r-zone: 10px;
+  padding: 10px; line-height: 1.25; font-synthesis: none;
+}
+.dg.conf .t-blue,   .dg.conf .zone.t-blue,   .dg.conf .node.t-blue   { --c: #3B6FB6; --cb: #3B6FB6; --ct: #DCE8F8; }
+.dg.conf .t-amber,  .dg.conf .zone.t-amber,  .dg.conf .node.t-amber  { --c: #E07B39; --cb: #E07B39; --ct: #FDE6D4; }
+.dg.conf .t-teal,   .dg.conf .zone.t-teal,   .dg.conf .node.t-teal   { --c: #2A9D8F; --cb: #2A9D8F; --ct: #D5F0EC; }
+.dg.conf .t-violet, .dg.conf .zone.t-violet, .dg.conf .node.t-violet { --c: #7B5BB6; --cb: #7B5BB6; --ct: #EAE2F6; }
+.dg.conf .t-rose,   .dg.conf .zone.t-rose,   .dg.conf .node.t-rose   { --c: #C8463D; --cb: #C8463D; --ct: #FADCD8; }
+.dg.conf .t-green,  .dg.conf .zone.t-green,  .dg.conf .node.t-green  { --c: #3E9B5A; --cb: #3E9B5A; --ct: #DDF0E1; }
+.dg.conf .t-yellow, .dg.conf .zone.t-yellow, .dg.conf .node.t-yellow { --c: #C9961A; --cb: #D4A72C; --ct: #FFF2C6; }
+.dg.conf .t-slate,  .dg.conf .zone, .dg.conf .node                   { --c: #55606B; --cb: #8A949E; --ct: #F1F3F5; }
+.dg.conf .node.t-white { --c: #2B3138; --cb: #2B3138; --ct: #FFFFFF; }
+
+.dg.conf .node {
+  justify-content: center; text-align: center; gap: 6px;
+  background: var(--ct); border: 1.2px solid var(--c); border-radius: var(--r-node);
+  min-height: 30px; padding: 5px 9px;
+}
+.dg.conf .node .ic { display: none; }
+.dg.conf .node.with-icon .ic { display: grid; background: transparent; width: 16px; height: 16px; color: var(--c); }
+.dg.conf .node .tx { align-items: center; }
+.dg.conf .node .nm { font-weight: 650; color: var(--ink); }
+.dg.conf .node .ds { color: var(--muted); }
+.dg.conf .node.key { background: var(--c); }
+.dg.conf .node.key .nm { color: #FFFFFF; }
+.dg.conf .node.key .ds { color: rgba(255, 255, 255, 0.85); }
+.dg.conf .node.ghost { background: #FFFFFF; border-style: dashed; }
+.dg.conf .zone { background: color-mix(in srgb, var(--ct) 55%, #FFFFFF); border: 1px solid color-mix(in srgb, var(--c) 45%, #FFFFFF); border-radius: var(--r-zone); padding: var(--zone-pad, 24px 10px 10px); }
+.dg.conf .zone.plain { background: #FAFBFC; border-color: #D9DEE3; }
+.dg.conf .zone.dashed { border-style: dashed; }
+.dg.conf .zone > .zone-head { left: 10px; top: 6px; font-size: var(--fs-zone); font-weight: 700; color: var(--c); letter-spacing: 0; }
+.dg.conf .zone > .zone-head .meta { font-weight: 400; color: var(--muted); }
+.dg.conf .zone > .zone-head svg { display: none; }
+.dg.conf .caption { position: relative; z-index: 1; margin-top: 10px; font-size: 10px; line-height: 1.4; color: var(--text); text-align: justify; }
+.dg.conf .caption b { font-weight: 700; }
+.dg.conf .panel-label { position: relative; z-index: 1; font-size: 12px; font-weight: 700; color: var(--ink); }
+.dg.conf .edge-label { border: none; background: #FFFFFF; border-radius: 3px; padding: 0 3px; line-height: 13px; font-weight: 600; color: var(--c, var(--text)); }
+.dg.conf .step { width: 17px; height: 17px; font-size: 10px; background: var(--c, var(--ink)); }
+.dg.conf .terminal { background: #FFFFFF; color: var(--ink); border: 1.2px solid #2B3138; border-radius: 14px; font-weight: 600; }
+
+/* "Ours" highlight: the module the paper contributes. */
+.dg .hl {
+  position: relative; z-index: 0;
+  border: 1.6px dashed var(--c, #C8463D); border-radius: 12px;
+  background: color-mix(in srgb, var(--ct, #FADCD8) 45%, #FFFFFF);
+  padding: var(--hl-pad, 22px 10px 10px);
+}
+.dg .hl > .hl-tag {
+  position: absolute; top: -9px; right: 12px; z-index: 2;
+  font-size: 9.5px; font-weight: 700; color: #FFFFFF; background: var(--c, #C8463D);
+  border-radius: 999px; padding: 1px 8px; line-height: 16px; white-space: nowrap;
+}
+.dg .hl > .hl-title { position: absolute; left: 10px; top: 5px; font-size: var(--fs-zone); font-weight: 700; color: var(--c, #C8463D); }
+
+/* 3D tensor / feature map: <div class="cube t-blue" style="--w:26px;--h:40px;--d:18px"></div> */
+.dg .cube {
+  position: relative; z-index: 1; flex: none;
+  width: var(--w, 28px); height: var(--h, 40px);
+  margin-top: calc(var(--d, 16px) * 0.7); margin-right: calc(var(--d, 16px) * 0.7);
+  background: var(--ct, #DCE8F8); border: 1px solid var(--c, #3B6FB6);
+}
+.dg .cube::before { /* top face */
+  content: ""; position: absolute; left: -1px; bottom: calc(100% + 1px); box-sizing: content-box;
+  width: 100%; height: calc(var(--d, 16px) * 0.7);
+  background: color-mix(in srgb, var(--ct, #DCE8F8) 55%, #FFFFFF); border: 1px solid var(--c, #3B6FB6);
+  transform-origin: bottom left; transform: skewX(-45deg);
+}
+.dg .cube::after { /* side face */
+  content: ""; position: absolute; left: calc(100% + 1px); top: -1px; box-sizing: content-box;
+  width: calc(var(--d, 16px) * 0.7); height: 100%;
+  background: color-mix(in srgb, var(--ct, #DCE8F8) 70%, var(--c, #3B6FB6) 30%); border: 1px solid var(--c, #3B6FB6);
+  transform-origin: top left; transform: skewY(-45deg);
+}
+.dg .cube.grid { background-image: linear-gradient(var(--c) 0.6px, transparent 0.6px), linear-gradient(90deg, var(--c) 0.6px, transparent 0.6px); background-size: 25% 25%; }
+.dg .cube-label { position: relative; z-index: 1; font-size: var(--fs-tiny); color: var(--muted); text-align: center; margin-top: 3px; white-space: nowrap; }
+.dg .cubes { display: flex; align-items: flex-end; gap: 6px; }
+
+/* Mini visualisations filled by diagram.js:
+   <div class="heat" data-rows="6" data-cols="6" data-seed="2" data-tone="blue"></div>   attention-like heatmap
+   <div class="toks" data-n="7" data-tone="amber" data-first="rose"></div>              token sequence       */
+.dg .heat { position: relative; z-index: 1; display: grid; gap: 1px; background: #FFFFFF; border: 0.8px solid #8A949E; padding: 1px; }
+.dg .heat > i { display: block; width: var(--cell, 7px); height: var(--cell, 7px); }
+.dg .toks { position: relative; z-index: 1; display: flex; gap: 3px; }
+.dg .toks > i { display: block; width: var(--tok, 11px); height: var(--tok, 11px); border-radius: 2px; border: 1px solid var(--c); background: var(--ct); }
+
+/* =====================================================================
+   JOURNAL ILLUSTRATION THEME — <div class="dg illus">
+   Nature / Cell graphical-abstract style: flat two-tone illustrations,
+   big soft colour fields, narrative left-to-right stages.
+   ===================================================================== */
+.dg.illus {
+  --font: "Helvetica Neue", Helvetica, Arial, "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --fs-title: 14px; --fs-zone: 11.5px; --fs-node: 11px; --fs-sub: 9.5px; --fs-tiny: 9px;
+  --ink: #1D2430; --text: #2E3644; --muted: #667085;
+  padding: 10px; line-height: 1.3; font-synthesis: none;
+}
+.dg.illus .t-blue,   .dg.illus .zone.t-blue   { --c: #2F6DB5; --cb: #A9C6EA; --ct: #E6F0FB; }
+.dg.illus .t-teal,   .dg.illus .zone.t-teal   { --c: #1E8C82; --cb: #9ED9D2; --ct: #E3F5F2; }
+.dg.illus .t-amber,  .dg.illus .zone.t-amber  { --c: #D9772B; --cb: #F4C9A3; --ct: #FDF0E4; }
+.dg.illus .t-rose,   .dg.illus .zone.t-rose   { --c: #C7475E; --cb: #EDB3BE; --ct: #FCEBEE; }
+.dg.illus .t-violet, .dg.illus .zone.t-violet { --c: #7457B3; --cb: #CBBDEB; --ct: #F1ECFA; }
+.dg.illus .t-green,  .dg.illus .zone.t-green  { --c: #3F9145; --cb: #B5DDB4; --ct: #ECF7EC; }
+.dg.illus .t-slate,  .dg.illus .zone          { --c: #556170; --cb: #CDD3DB; --ct: #F3F5F8; }
+.dg.illus .zone { background: var(--ct); border: none; border-radius: 16px; padding: var(--zone-pad, 30px 12px 12px); }
+.dg.illus .zone > .zone-head { left: 12px; top: 9px; font-size: var(--fs-zone); font-weight: 700; color: var(--c); }
+.dg.illus .zone > .zone-head svg { display: none; }
+.dg.illus .zone > .zone-head .step { background: var(--c); }
+.dg.illus .node { background: #FFFFFF; border: 1px solid var(--cb); border-radius: 10px; justify-content: center; text-align: center; }
+.dg.illus .node .ic { display: none; }
+.dg.illus .node .nm { font-weight: 650; }
+.dg.illus .caption { position: relative; z-index: 1; margin-top: 10px; font-size: 10px; line-height: 1.45; color: var(--text); }
+.dg.illus .caption b { font-weight: 700; }
+.dg.illus .edge-label { border: none; background: transparent; font-weight: 600; color: var(--c, var(--text)); }
+.dg .ill { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.dg .ill > svg { width: var(--s, 56px); height: var(--s, 56px); overflow: visible; }
+.dg .ill > img { width: var(--w, var(--s, 56px)); height: var(--s, 56px); object-fit: contain; display: block; }
+.dg .ill > .cap { font-size: var(--fs-sub); font-weight: 600; color: var(--ink); text-align: center; line-height: 1.25; white-space: nowrap; }
+.dg .ill > .cap .sub { display: block; font-weight: 400; color: var(--muted); font-size: var(--fs-tiny); }
+/* Illustration paint classes (used inside .ill SVGs). */
+.dg .ill .f1 { fill: var(--c, #2F6DB5); }
+.dg .ill .f2 { fill: var(--cb, #A9C6EA); }
+.dg .ill .f3 { fill: var(--ct, #E6F0FB); }
+.dg .ill .fw { fill: #FFFFFF; }
+.dg .ill .s { stroke: var(--c, #2F6DB5); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dg .ill path.s:not([class*="f"]) { fill: none; }
+.dg .ill g.s { fill: none; }
+
+/* ==========================================================================
+   ML-RESEARCH PRIMITIVES (any theme; designed for conf / academic)
+   ========================================================================== */
+/* Frozen / trainable badge on a module corner: <span class="badge frz"></span> / <span class="badge trn"></span>
+   (de-facto convention in method figures: snowflake = frozen, flame = trained in this stage). */
+.dg .badge { position: absolute; top: -7px; right: -7px; z-index: 2; width: 15px; height: 15px; border-radius: 50%;
+  display: grid; place-items: center; background: #FFFFFF; border: 1px solid currentColor; }
+.dg .badge svg { width: 10px; height: 10px; }
+.dg .badge.frz { color: #3B7DD8; }
+.dg .badge.trn { color: #E0662B; }
+.dg .badge.inline { position: relative; top: auto; right: auto; display: inline-grid; vertical-align: -3px; }
+/* Frozen module look: muted fill, so the eye goes to what is trained. */
+.dg .node.frozen { background: repeating-linear-gradient(135deg, #F4F6F8 0 4px, #FFFFFF 4px 8px); }
+/* Learned vector (descriptor / embedding / state): <div class="vec" data-n="6" data-tone="amber" data-seed="3"></div>;
+   add .h for a horizontal vector. Cell shades are deterministic (seeded) and purely illustrative. */
+.dg .vec { position: relative; z-index: 1; display: inline-flex; flex-direction: column; gap: 0; border: 1px solid var(--c, #55606B); border-radius: 2px; overflow: hidden; }
+.dg .vec.h { flex-direction: row; }
+.dg .vec > i { display: block; width: var(--vw, 7px); height: var(--vh, 5px); }
+.dg .vec.h > i { width: var(--vh, 5px); height: var(--vw, 7px); }
+.dg .vec.ghost { border-style: dashed; opacity: 0.55; }
+.dg .vec-label { position: relative; z-index: 1; font-size: var(--fs-tiny); color: var(--muted); text-align: center; white-space: nowrap; margin-top: 2px; }
+.dg .bank { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 3px; }
+/* Gate / outcome pills for experiment protocols: <span class="pill pass">PASS</span> */
+.dg .pill.pass { --c: #2E7D4F; --ct: #E3F3E8; --cb: #8CC9A2; font-weight: 700; }
+.dg .pill.fail { --c: #B23A31; --ct: #FBE4E1; --cb: #E5A49D; font-weight: 700; }
+.dg .pill.warn { --c: #9A6B00; --ct: #FFF3CF; --cb: #E6C66B; font-weight: 700; }
+/* Tensor shape annotation under a module: <span class="shape">B×N×D</span> */
+.dg .shape { position: relative; z-index: 1; font-family: var(--mono); font-size: 8px; color: var(--muted); white-space: nowrap; }

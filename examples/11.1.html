@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<title>科研数据分析平台架构（学术风格）</title>
+<link rel="stylesheet" href="diagram-kit/diagram.css">
+<style>
+  body { margin: 0; }
+  .dg { width: 183mm; }
+  .layout {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 118px;
+    grid-template-rows: auto auto auto;
+    column-gap: 40px; row-gap: 12px;
+    padding: 24px 10px 10px;
+  }
+  .bg { grid-row: 1 / 4; margin: -24px -10px -10px; }
+  .bg-local { grid-column: 1; }
+  .bg-cloud { grid-column: 2; }
+  .layer { grid-column: 1; }
+  .r1 { grid-row: 1; } .r2 { grid-row: 2; } .r3 { grid-row: 3; }
+  .cell { grid-column: 2; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+  .span23 { grid-row: 2 / 4; justify-content: flex-start; padding-top: 18px; }
+  .cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .runtime { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 10px; }
+</style>
+</head><body>
+<div class="dg academic">
+  <div class="layout">
+    <div class="zone plain bg bg-local" id="z-local">
+      <div class="zone-head">机构内网 <span class="meta it">on-premises</span></div>
+    </div>
+    <div class="zone plain bg bg-cloud" id="z-cloud">
+      <div class="zone-head">外部服务</div>
+    </div>
+
+    <div class="zone tinted t-blue layer r1" id="z-ui">
+      <div class="zone-head">Web 前端 <span class="meta">(<span class="it">browser</span>)</span></div>
+      <div class="cols3">
+        <div class="node t-blue" id="ui-chat"><span class="tx"><span class="nm">数据浏览</span><span class="ds">检索、可视化</span></span></div>
+        <div class="node t-blue" id="ui-plaza"><span class="tx"><span class="nm">分析任务</span><span class="ds">提交、监控</span></span></div>
+        <div class="node t-blue" id="ui-proj"><span class="tx"><span class="nm">项目协作</span><span class="ds">权限、批注</span></span></div>
+      </div>
+    </div>
+    <div class="cell r1">
+      <div class="node t-violet" id="c-plaza"><span class="tx"><span class="nm">身份认证</span><span class="ds">统一登录</span></span></div>
+    </div>
+
+    <div class="zone tinted t-slate layer r2" id="z-main">
+      <div class="zone-head">应用服务 <span class="meta">(<span class="it">REST API</span>)</span></div>
+      <div class="cols3">
+        <div class="node" id="m-store"><span class="tx"><span class="nm">元数据库</span><span class="ds">样本、实验记录</span></span></div>
+        <div class="node" id="m-ipc"><span class="tx"><span class="nm">任务调度</span><span class="ds">队列、重试</span></span></div>
+        <div class="node key t-violet" id="m-gw"><span class="tx"><span class="nm">API 网关</span><span class="ds">鉴权、限流</span></span></div>
+      </div>
+    </div>
+    <div class="cell span23">
+      <div class="node t-violet key" id="c-infer"><span class="tx"><span class="nm">对象存储</span><span class="ds">原始数据</span></span></div>
+      <div class="node t-violet" id="c-search"><span class="tx"><span class="nm">模型服务</span><span class="ds">推理 API</span></span></div>
+      <div class="node t-violet" id="c-doc"><span class="tx"><span class="nm">公共数据库</span><span class="ds">UniProt、PDB</span></span></div>
+    </div>
+
+    <div class="zone tinted t-teal layer r3" id="z-rt">
+      <div class="zone-head">计算集群 <span class="meta">(<span class="it">Slurm</span>)</span></div>
+      <div class="runtime">
+        <div class="node ghost" id="r-sup"><span class="tx"><span class="nm">资源监控</span><span class="ds">节点状态</span></span></div>
+        <div class="node t-teal" id="r-broker"><span class="tx"><span class="nm">作业管理</span><span class="ds">排队、分配</span></span></div>
+        <div class="node t-teal key" id="r-agent"><span class="tx"><span class="nm">分析流水线</span><span class="ds">质控、定量</span></span></div>
+        <div class="node t-teal" id="r-exec"><span class="tx"><span class="nm">容器运行时</span><span class="ds">环境隔离</span></span></div>
+        <div class="node t-teal" id="r-kernel"><span class="tx"><span class="nm">GPU 节点</span><span class="ds">训练、推理</span></span></div>
+        <div class="node t-teal" id="r-mcp"><span class="tx"><span class="nm">结果缓存</span><span class="ds">中间文件</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="caption"><b>图 1</b>　一个科研数据分析平台的分层架构（示例）。实线箭头为内网服务间调用，紫色箭头为对外部服务的 HTTPS 请求，虚线为监控或按需调用；加粗边框表示各层的核心模块。</div>
+
+  <script type="application/json" class="dg-edges-data">
+  [
+    {"from": "ui-plaza", "to": "m-ipc",    "fromSide": "b", "toSide": "t", "label": "REST"},
+    {"from": "m-ipc",    "to": "r-broker", "fromSide": "b", "toSide": "t", "label": "提交作业"},
+    {"from": "r-sup",    "to": "r-broker", "fromSide": "r", "toSide": "l", "style": "dashed"},
+    {"from": "r-broker", "to": "r-agent",  "fromSide": "r", "toSide": "l"},
+    {"from": "r-agent",  "to": "r-exec",   "fromSide": "b", "toSide": "t"},
+    {"from": "r-agent",  "to": "r-kernel", "fromSide": "b", "toSide": "t"},
+    {"from": "r-agent",  "to": "r-mcp",    "fromSide": "b", "toSide": "t"},
+    {"from": "r-agent",  "to": "m-gw",     "fromSide": "t", "toSide": "b", "tone": "violet", "label": "外部请求"},
+    {"from": "m-gw",     "to": "c-infer",  "fromSide": "r", "toSide": "l", "tone": "violet", "mid": 0.45},
+    {"from": "m-gw",     "to": "c-search", "fromSide": "r", "toSide": "l", "tone": "violet", "mid": 0.45},
+    {"from": "m-gw",     "to": "c-doc",    "fromSide": "r", "toSide": "l", "tone": "violet", "mid": 0.45},
+    {"from": "z-ui",     "to": "c-plaza",  "fromSide": "r", "toSide": "l", "tone": "violet", "style": "dashed"}
+  ]
+  </script>
+</div>
+<script src="diagram-kit/diagram.js"></script>
+</body></html>

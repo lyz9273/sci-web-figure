@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>LoRA workflow (conference style)</title>
+<link rel="stylesheet" href="diagram-kit/diagram.css">
+<style>
+  body { margin: 0; }
+  .dg { width: 183mm; }
+  .rows { display: flex; flex-direction: column; gap: 12px; }
+  .row2 { display: grid; grid-template-columns: 50fr 50fr; gap: 12px; }
+  .zone { --zone-pad: 28px 12px 10px; display: flex; flex-direction: column; }
+  .zone-head { display: flex; align-items: center; gap: 6px; }
+  .note { position: relative; z-index: 1; font-size: 8.5px; color: var(--muted); text-align: center; white-space: nowrap; }
+
+  /* (a) pipeline */
+  .pipe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto auto auto; column-gap: 26px; row-gap: 8px; align-items: center; justify-items: center; padding: 2px 6px 0; }
+  .pipe .node { width: 100%; min-height: 40px; box-sizing: border-box; }
+  .pipe .node .tx { white-space: nowrap; }
+  .pipe .data { grid-row: 1; }
+  .pipe .node { grid-row: 2; }
+  .pipe .note { grid-row: 3; white-space: normal; line-height: 1.3; }
+  .nstep { position: absolute; left: -7px; top: -7px; z-index: 2; }
+
+  /* (b) LoRA layer */
+  .layer { flex: 1; display: grid; grid-template-columns: auto 52px auto auto; grid-template-rows: auto auto auto auto auto auto; column-gap: 0; row-gap: 12px; justify-content: center; align-items: center; padding: 0 0 4px; }
+  .st { display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; }
+  .W0 { width: 104px; height: 128px; box-sizing: border-box; flex-direction: column; justify-content: center; }
+  .W0 .nm { font-size: 12px; }
+  .trap { position: relative; z-index: 1; display: grid; place-items: center; width: 96px; height: 38px; }
+  .trap svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .trap .t { position: relative; font-size: 11px; font-weight: 700; color: var(--ink); line-height: 1.1; text-align: center; }
+  .trap .t .shape { display: block; font-weight: 400; font-size: 8px; }
+  .init { position: relative; z-index: 1; font-size: 8.5px; color: #C8463D; white-space: nowrap; padding-left: 8px; justify-self: start; }
+  .zl { font-size: 10.5px; color: var(--ink); }
+
+  /* (c) deployment */
+  .dep { flex: 1; display: flex; flex-direction: column; gap: 10px; justify-content: space-evenly; padding-top: 6px; }
+  .sub { position: relative; z-index: 1; display: grid; align-items: center; justify-content: center; column-gap: 18px; row-gap: 6px; }
+  .sub-t { position: relative; z-index: 1; font-size: 9.5px; font-weight: 700; color: var(--ink); }
+  .sub-t .meta { font-weight: 400; color: var(--muted); }
+  .merge { grid-template-columns: auto auto auto auto auto; }
+  .swap { grid-template-columns: auto auto auto; grid-template-rows: auto auto auto; row-gap: 6px; }
+  .dep .node { min-height: 30px; padding: 4px 10px; }
+  .dep .node .nm { font-size: 10.5px; }
+  .ad { min-height: 24px !important; padding: 2px 8px !important; }
+  .ad .nm { font-size: 9.5px !important; }
+  .grp { display: flex; flex-direction: column; gap: 12px; }
+  .rule { height: 0; border-top: 1px dashed #C9D0D7; position: relative; z-index: 1; margin: 0 6px; }
+</style>
+</head><body>
+<div class="dg conf">
+  <div class="rows">
+
+    <!-- (a) workflow -->
+    <div class="zone plain">
+      <div class="zone-head" style="color:var(--ink)"><span class="step t-slate">a</span>LoRA fine-tuning workflow<span class="meta">&nbsp;· pretrained weights stay frozen; only low-rank factors are trained</span></div>
+      <div class="pipe">
+        <div class="lbl data" id="data" style="grid-column:3"><span class="m">𝒟</span><sub>task</sub>&nbsp;task data</div>
+
+        <div class="node t-blue frozen" id="n1" style="grid-column:1"><span class="step t-blue nstep">1</span><span class="tx"><span class="nm">Pretrained model</span><span class="ds">weights W<sub>0</sub></span></span><span class="badge frz"></span></div>
+        <div class="node t-rose" id="n2" style="grid-column:2"><span class="step t-rose nstep">2</span><span class="tx"><span class="nm">Inject adapters</span><span class="ds">ΔW = BA on W<sub>q</sub>, W<sub>v</sub></span></span></div>
+        <div class="node t-rose key" id="n3" style="grid-column:3"><span class="step t-rose nstep" style="background:#fff;color:#C8463D;border:1px solid #C8463D">3</span><span class="tx"><span class="nm">Fine-tune</span><span class="ds">update A, B only</span></span><span class="badge trn"></span></div>
+        <div class="node t-rose" id="n4" style="grid-column:4"><span class="step t-rose nstep">4</span><span class="tx"><span class="nm">Save adapter</span><span class="ds">A, B per layer</span></span></div>
+        <div class="node t-slate" id="n5" style="grid-column:5"><span class="step t-slate nstep">5</span><span class="tx"><span class="nm">Deploy</span><span class="ds">merge or swap · (c)</span></span></div>
+
+        <div class="note" style="grid-column:1">any Transformer;<br>no gradient to W<sub>0</sub></div>
+        <div class="note" style="grid-column:2">A ∼ 𝒩(0, σ²), B = 0<br>⇒ ΔW = 0 at step 0</div>
+        <div class="note" style="grid-column:3">optimizer states only<br>for A, B</div>
+        <div class="note" style="grid-column:4">r(d + k) params<br>per adapted matrix</div>
+        <div class="note" style="grid-column:5">W′ = W<sub>0</sub> + (α/r)BA<br>or hot-swap per task</div>
+      </div>
+    </div>
+
+    <div class="row2">
+      <!-- (b) LoRA layer -->
+      <div class="zone t-rose">
+        <div class="zone-head"><span class="step t-rose">b</span><span>LoRA layer</span><span class="meta">&nbsp;· rank r ≪ min(d, k)</span></div>
+        <div class="layer">
+          <div class="st" id="h" style="grid-row:1;grid-column:1 / 4;justify-self:center"><div class="vec h" data-n="10" data-tone="teal" data-seed="41"></div><div class="vec-label"><span class="m">h</span> ∈ ℝ<sup><span class="m">d</span></sup></div></div>
+          <span class="op" id="add" style="grid-row:2;grid-column:1 / 4;justify-self:center">+</span>
+
+          <div class="node t-blue frozen W0" id="W0" style="grid-row:3 / 6;grid-column:1"><span class="tx"><span class="nm">W<sub>0</sub></span><span class="ds">pretrained</span><span class="shape">d × k</span></span><span class="badge frz"></span></div>
+
+          <div class="trap t-rose" id="B" style="grid-row:3;grid-column:3">
+            <svg viewBox="0 0 96 38" preserveAspectRatio="none"><polygon points="0,0.6 96,0.6 66,37.4 30,37.4" fill="#FADCD8" stroke="#C8463D" stroke-width="1.1" vector-effect="non-scaling-stroke"/></svg>
+            <span class="t">B<span class="shape">d × r</span></span><span class="badge trn" style="right:-4px"></span>
+          </div>
+          <span class="init" style="grid-row:3;grid-column:4">init 0</span>
+
+          <div class="st" id="z" style="grid-row:4;grid-column:3"><div class="vec h" data-n="3" data-tone="rose" data-seed="7"></div></div>
+          <span class="init" style="grid-row:4;grid-column:4;color:var(--muted)">Ax ∈ ℝ<sup>r</sup></span>
+
+          <div class="trap t-rose" id="A" style="grid-row:5;grid-column:3">
+            <svg viewBox="0 0 96 38" preserveAspectRatio="none"><polygon points="30,0.6 66,0.6 96,37.4 0,37.4" fill="#FADCD8" stroke="#C8463D" stroke-width="1.1" vector-effect="non-scaling-stroke"/></svg>
+            <span class="t">A<span class="shape">r × k</span></span><span class="badge trn" style="right:-4px;top:auto;bottom:-7px"></span>
+          </div>
+          <span class="init" style="grid-row:5;grid-column:4">init 𝒩(0, σ²)</span>
+
+          <div class="st" id="x" style="grid-row:6;grid-column:1 / 4;justify-self:center"><div class="vec h" data-n="10" data-tone="teal" data-seed="42"></div><div class="vec-label"><span class="m">x</span> ∈ ℝ<sup><span class="m">k</span></sup></div></div>
+        </div>
+        <div class="note" style="font-size:10px;color:var(--ink);margin-top:4px"><span class="m">h</span> = W<sub>0</sub><span class="m">x</span> + (α/r)·BA<span class="m">x</span></div>
+      </div>
+
+      <!-- (c) deployment -->
+      <div class="zone t-blue">
+        <div class="zone-head"><span class="step t-blue">c</span>Deployment<span class="meta">&nbsp;· no change to the base model</span></div>
+        <div class="dep">
+          <div class="grp"><div class="sub-t">Merge <span class="meta">— fold the update into W<sub>0</sub>; zero extra inference latency</span></div>
+          <div class="sub merge">
+            <div class="node t-blue frozen" id="m0"><span class="tx"><span class="nm">W<sub>0</sub></span></span></div>
+            <span class="op" id="madd">+</span>
+            <div class="node t-rose" id="mba"><span class="tx"><span class="nm">(α/r)·BA</span></span></div>
+            <span style="width:2px"></span>
+            <div class="node t-blue key" id="mw"><span class="tx"><span class="nm">W′&nbsp;<span style="font-weight:400">(d × k)</span></span></span></div>
+          </div>
+          </div><div class="rule"></div>
+          <div class="grp"><div class="sub-t">Swap <span class="meta">— one shared base, one small adapter per task</span></div>
+          <div class="sub swap">
+            <div class="node t-rose ad" id="t1" style="grid-row:1;grid-column:1"><span class="tx"><span class="nm">B<sub>1</sub>A<sub>1</sub>&nbsp;· task 1</span></span></div>
+            <div class="node t-rose ad" id="t2" style="grid-row:2;grid-column:1"><span class="tx"><span class="nm">B<sub>2</sub>A<sub>2</sub>&nbsp;· task 2</span></span></div>
+            <div class="node t-rose ad" id="t3" style="grid-row:3;grid-column:1"><span class="tx"><span class="nm">B<sub>3</sub>A<sub>3</sub>&nbsp;· task 3</span></span></div>
+            <div class="node t-blue frozen" id="s0" style="grid-row:1 / 4;grid-column:2;min-height:44px"><span class="tx"><span class="nm">shared W<sub>0</sub></span><span class="ds">kept in memory</span></span><span class="badge frz"></span></div>
+            <div class="lbl" id="sout" style="grid-row:1 / 4;grid-column:3;font-size:9.5px">task-specific<br>model</div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="caption"><b>Figure 1.</b>&#160;&#160;LoRA (low-rank adaptation), redrawn after Hu et al., <span class="it">LoRA: Low-Rank Adaptation of Large Language Models</span> (ICLR 2022); vector colour blocks are illustrative. (a) Fine-tuning workflow: the pretrained weight W<sub>0</sub> is frozen and a low-rank update ΔW = BA is added in parallel to the attention projections W<sub>q</sub> and W<sub>v</sub> (the default in the paper; other linear layers can also be adapted); only A and B are trained. B is initialised to zero, so at the start of training the model output equals that of the pretrained model. (b) LoRA layer: the input <span class="m">x</span> passes both through the frozen W<sub>0</sub> and through the low-rank branch A (down-projection to r) → B (up-projection to d); the branch output is scaled by α/r and added to the main path. For d = k = 4096 and r = 8, the trainable parameters per matrix drop from dk ≈ 16.8 M to r(d + k) ≈ 65.5 K (about 0.39%). (c) Deployment: (α/r)BA can be merged into W<sub>0</sub> to give a weight W′ of the same shape, adding no inference latency; alternatively one shared W<sub>0</sub> is kept and a different A, B is loaded per task (solid: adapter currently loaded; dashed: on standby). Blue, frozen pretrained weights; red, trainable LoRA parameters; teal, activation vectors. <span class="badge frz inline"></span> frozen; <span class="badge trn inline"></span> trained.</div>
+
+  <script type="application/json" class="dg-edges-data">
+  [
+    {"from": "n1", "to": "n2", "fromSide": "r", "toSide": "l"},
+    {"from": "n2", "to": "n3", "fromSide": "r", "toSide": "l", "tone": "rose"},
+    {"from": "n3", "to": "n4", "fromSide": "r", "toSide": "l", "tone": "rose"},
+    {"from": "n4", "to": "n5", "fromSide": "r", "toSide": "l"},
+    {"from": "data", "to": "n3", "fromSide": "b", "toSide": "t", "tone": "teal"},
+
+    {"from": "x", "to": "W0", "fromSide": "t", "toSide": "b", "fromAt": 0.5, "tone": "teal"},
+    {"from": "x", "to": "A", "fromSide": "t", "toSide": "b", "fromAt": 0.5, "tone": "teal"},
+    {"from": "A", "to": "z", "fromSide": "t", "toSide": "b", "tone": "rose"},
+    {"from": "z", "to": "B", "fromSide": "t", "toSide": "b", "tone": "rose"},
+    {"from": "W0", "to": "add", "fromSide": "t", "toSide": "l", "tone": "blue"},
+    {"from": "B", "to": "add", "fromSide": "t", "toSide": "r", "tone": "rose", "label": "× α/r", "labelAt": 0.25},
+    {"from": "add", "to": "h", "fromSide": "t", "toSide": "b", "tone": "teal"},
+
+    {"from": "m0", "to": "madd", "fromSide": "r", "toSide": "l", "arrow": "none", "gap": 0},
+    {"from": "mba", "to": "madd", "fromSide": "l", "toSide": "r", "arrow": "none", "gap": 0},
+    {"from": "mba", "to": "mw", "fromSide": "r", "toSide": "l", "tone": "blue", "label": "fold"},
+    {"from": "t1", "to": "s0", "fromSide": "r", "toSide": "l", "tone": "rose", "toAt": 0.5},
+    {"from": "t2", "to": "s0", "fromSide": "r", "toSide": "l", "tone": "rose", "style": "dashed", "toAt": 0.5},
+    {"from": "t3", "to": "s0", "fromSide": "r", "toSide": "l", "tone": "rose", "style": "dashed", "toAt": 0.5},
+    {"from": "s0", "to": "sout", "fromSide": "r", "toSide": "l"}
+  ]
+  </script>
+</div>
+<script src="diagram-kit/diagram.js"></script>
+</body></html>

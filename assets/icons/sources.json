@@ -1,0 +1,16 @@
+{
+ "bioicons_commit": "30f1dd71314bf99d22668318769e5f91834660ee",
+ "healthicons_commit": "df98bb14d121d5584aa8ea325785fe5fd3f213d9",
+ "licenses": {
+  "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "MIT": "https://opensource.org/licenses/MIT",
+  "BSD": "https://opensource.org/licenses/BSD-3-Clause",
+  "CC-BY-3.0": "https://creativecommons.org/licenses/by/3.0/",
+  "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
+  "PDM-1.0": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "Apache-2.0": "https://www.apache.org/licenses/LICENSE-2.0"
+ },
+ "tabler_icons": "3.55.0",
+ "iconify_json_mdi": "1.2.3",
+ "phylopic_build": 564
+}

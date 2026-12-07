@@ -1,0 +1,79 @@
+{
+  "_fonts": {
+    "en": "Arial, Helvetica, 'Liberation Sans', sans-serif",
+    "zh": "Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif"
+  },
+  "_palette": ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#F0E442", "#6B7280"],
+  "nature": {
+    "background": "#FFFFFF",
+    "padding": 4,
+    "view": {"stroke": null},
+    "font": "$FONT",
+    "title": {"fontSize": 9.33, "fontWeight": "bold", "anchor": "start", "color": "#1A1A1A", "offset": 6},
+    "axis": {
+      "labelFontSize": 8, "titleFontSize": 9.33, "titleFontWeight": "normal",
+      "labelColor": "#1A1A1A", "titleColor": "#1A1A1A",
+      "domainColor": "#1A1A1A", "domainWidth": 0.75, "tickColor": "#1A1A1A", "tickWidth": 0.75, "tickSize": 3,
+      "grid": false, "labelPadding": 2, "titlePadding": 4
+    },
+    "axisY": {"grid": true, "gridColor": "#E5E7EB", "gridWidth": 0.5, "domain": true},
+    "legend": {"labelFontSize": 8, "titleFontSize": 8, "titleFontWeight": "normal", "symbolSize": 40, "orient": "top", "direction": "horizontal"},
+    "header": {"labelFontSize": 9.33, "titleFontSize": 9.33, "labelFontWeight": "bold"},
+    "range": {"category": ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#F0E442", "#6B7280"], "ordinal": {"scheme": "viridis"}, "ramp": {"scheme": "viridis"}, "diverging": {"scheme": "blueorange"}},
+    "line": {"strokeWidth": 1.6},
+    "point": {"size": 18, "filled": true},
+    "rule": {"strokeWidth": 0.9},
+    "text": {"fontSize": 8, "color": "#1A1A1A"}
+  },
+  "cell": {
+    "background": "#FFFFFF",
+    "padding": 4,
+    "view": {"stroke": null},
+    "font": "$FONT",
+    "title": {"fontSize": 9.33, "fontWeight": "bold", "anchor": "start", "color": "#000000"},
+    "axis": {
+      "labelFontSize": 8, "titleFontSize": 9.33, "titleFontWeight": "normal",
+      "labelColor": "#000000", "titleColor": "#000000",
+      "domainColor": "#000000", "domainWidth": 1, "tickColor": "#000000", "tickWidth": 1, "tickSize": 4,
+      "grid": false
+    },
+    "legend": {"labelFontSize": 8, "titleFontSize": 8, "orient": "right"},
+    "header": {"labelFontSize": 9.33, "labelFontWeight": "bold"},
+    "range": {"category": ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#F0E442", "#6B7280"]},
+    "line": {"strokeWidth": 1.6},
+    "point": {"size": 20, "filled": true},
+    "text": {"fontSize": 8}
+  },
+  "report": {
+    "background": "#FFFFFF",
+    "padding": 12,
+    "view": {"stroke": null},
+    "font": "$FONT",
+    "title": {"fontSize": 24, "fontWeight": "bold", "anchor": "start", "color": "#111827", "subtitleFontSize": 16, "subtitleColor": "#6B7280", "offset": 14},
+    "axis": {
+      "labelFontSize": 14, "titleFontSize": 15, "titleFontWeight": "normal", "labelColor": "#374151", "titleColor": "#374151",
+      "domainColor": "#9CA3AF", "tickColor": "#9CA3AF", "grid": false, "titlePadding": 10
+    },
+    "axisY": {"grid": true, "gridColor": "#EEF0F3", "domain": false, "ticks": false},
+    "legend": {"labelFontSize": 14, "titleFontSize": 14, "orient": "top"},
+    "header": {"labelFontSize": 15, "labelFontWeight": "bold"},
+    "range": {"category": ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#F0E442", "#6B7280"]},
+    "line": {"strokeWidth": 3},
+    "point": {"size": 70, "filled": true},
+    "text": {"fontSize": 14, "color": "#111827"}
+  },
+  "poster": {
+    "background": "#FFFFFF",
+    "padding": 16,
+    "view": {"stroke": null},
+    "font": "$FONT",
+    "title": {"fontSize": 40, "fontWeight": "bold", "anchor": "start"},
+    "axis": {"labelFontSize": 28, "titleFontSize": 30, "domainWidth": 2, "tickWidth": 2, "tickSize": 8, "grid": false},
+    "legend": {"labelFontSize": 28, "titleFontSize": 28, "symbolSize": 300},
+    "header": {"labelFontSize": 30, "labelFontWeight": "bold"},
+    "range": {"category": ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#F0E442", "#6B7280"]},
+    "line": {"strokeWidth": 5},
+    "point": {"size": 260, "filled": true},
+    "text": {"fontSize": 28}
+  }
+}

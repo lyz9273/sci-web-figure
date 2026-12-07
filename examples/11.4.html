@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Vision Transformer (conference style)</title>
+<link rel="stylesheet" href="diagram-kit/diagram.css">
+<style>
+  body { margin: 0; }
+  .dg { width: 183mm; }
+  .flow { display: flex; align-items: stretch; gap: 15px; }
+  .stage { display: flex; flex-direction: column; align-items: center; }
+  .stage-head { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--ink); margin-bottom: 10px; white-space: nowrap; height: 18px; }
+  .stage-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+
+  /* abstract input image */
+  .img-bg { background:
+      radial-gradient(circle at 72% 30%, #F2C14E 0 11%, transparent 12%),
+      radial-gradient(ellipse 60% 45% at 30% 100%, #5C8D4A 0 60%, transparent 61%),
+      radial-gradient(ellipse 70% 40% at 85% 100%, #7FAF6A 0 60%, transparent 61%),
+      linear-gradient(180deg, #A9D2EE 0%, #D8ECF7 62%, #9CC58A 62%, #86B874 100%); }
+  .image { width: 60px; height: 42px; border: 1px solid #2B3138; border-radius: 3px; position: relative; z-index: 1; }
+  .patches { display: grid; grid-template-columns: repeat(3, 20px); gap: 4px; position: relative; z-index: 1; }
+  .patch { width: 20px; height: 20px; border: 1px solid #2B3138; border-radius: 2px; background-size: 300% 200%; }
+  .p1 { background-position: 0% 0%; } .p2 { background-position: 50% 0%; } .p3 { background-position: 100% 0%; }
+  .p4 { background-position: 0% 100%; } .p5 { background-position: 50% 100%; } .p6 { background-position: 100% 100%; }
+  .tiny { font-size: 9px; color: var(--muted); text-align: center; white-space: nowrap; position: relative; z-index: 1; }
+
+  .tokcol { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; position: relative; z-index: 1; }
+  .tokrow { display: flex; align-items: center; gap: 6px; font-size: 9px; color: var(--muted); }
+  .plus { font-size: 12px; color: var(--ink); line-height: 1; margin-left: 30px; }
+
+  /* encoder detail */
+  .enc { --hl-pad: 30px 10px 12px; display: flex; flex-direction: column; justify-content: center; }
+  .enc-row { display: flex; align-items: center; gap: 7px; padding-top: 22px; }
+  .enc .node { min-height: 30px; padding: 4px 7px; }
+  .mhsa { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .mhsa .node { flex-direction: column; gap: 4px; padding: 6px 8px; }
+  .Lx { position: absolute; right: 12px; bottom: 6px; font-size: 11px; font-weight: 700; color: var(--c); }
+  .Lx .m { font-weight: 400; }
+  .head-node .nm { white-space: nowrap; }
+  .out { font-size: 12px; color: var(--ink); position: relative; z-index: 1; }
+</style>
+</head><body>
+<div class="dg conf">
+  <div class="flow">
+
+    <!-- ① patchify -->
+    <div class="stage">
+      <div class="stage-head"><span class="step t-blue">1</span>Patchify</div>
+      <div class="stage-body">
+        <div class="image img-bg" id="img"></div>
+        <div class="patches" id="patches" style="margin-top:12px">
+          <div class="patch img-bg p1"></div><div class="patch img-bg p2"></div><div class="patch img-bg p3"></div>
+          <div class="patch img-bg p4"></div><div class="patch img-bg p5"></div><div class="patch img-bg p6"></div>
+        </div>
+        <div class="tiny">image <span class="m">x</span> → <span class="m">N</span> patches</div>
+      </div>
+    </div>
+
+    <!-- ② embed -->
+    <div class="stage">
+      <div class="stage-head"><span class="step t-amber">2</span>Embed</div>
+      <div class="stage-body">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="display:flex;flex-direction:column;align-items:center" id="projw">
+            <div class="cube t-amber" id="proj" style="--w:18px;--h:44px;--d:22px"></div>
+            <div class="cube-label">Linear proj. <span class="m">E</span></div>
+          </div>
+          <div class="tokcol" id="tokens">
+            <div class="tokrow" id="tokrow1"><div class="toks" data-n="7" data-tone="amber" data-first="rose" style="--tok:10px"></div></div>
+            <div class="plus">+</div>
+            <div class="tokrow"><div class="toks" data-n="7" data-tone="violet" style="--tok:10px"></div></div>
+            <div class="tiny" style="align-self:center;line-height:1.35">token emb.<br>+ position emb.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ③ encoder (highlighted core) -->
+    <div class="stage" style="flex:1">
+      <div class="stage-head"><span class="step t-blue">3</span>Encode</div>
+      <div class="stage-body" style="align-items:stretch">
+        <div class="hl t-blue enc" id="enc">
+          <span class="hl-title">Transformer Encoder</span>
+          <div class="enc-row">
+            <span class="dot" id="j1"></span>
+            <div class="node t-yellow" id="n1"><span class="tx"><span class="nm">Norm</span></span></div>
+            <div class="mhsa">
+              <div class="node t-violet" id="mha"><span class="tx"><span class="nm">MHSA</span></span><div class="heat" data-rows="7" data-cols="7" data-seed="4" data-tone="violet" style="--cell:3.8px"></div></div>
+            </div>
+            <span class="op" id="a1">+</span>
+            <span class="dot" id="j2"></span>
+            <div class="node t-yellow" id="n2"><span class="tx"><span class="nm">Norm</span></span></div>
+            <div class="node t-teal" id="mlp"><span class="tx"><span class="nm">MLP</span><span class="ds">GELU</span></span></div>
+            <span class="op" id="a2">+</span>
+          </div>
+          <span class="Lx">× <span class="m">L</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ④ classify -->
+    <div class="stage">
+      <div class="stage-head"><span class="step t-rose">4</span>Classify</div>
+      <div class="stage-body">
+        <div class="tiny">[CLS] output</div>
+        <div class="toks" id="clsout" data-n="1" data-tone="rose" style="--tok:13px"></div>
+        <div class="node t-rose head-node" id="head"><span class="tx"><span class="nm">MLP Head</span></span></div>
+        <div class="out" id="yhat"><span class="m">ŷ</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="caption"><b>Figure 4.</b>&#160;&#160;Overview of the Vision Transformer (ViT), redrawn after Dosovitskiy et al., ICLR 2021; attention heat maps are illustrative. ① The input image is split into <span class="m">N</span> patches of size <span class="m">P</span>×<span class="m">P</span>. ② Patches are flattened and linearly projected by <span class="m">E</span>; a learnable [CLS] token (red) is prepended and position embeddings (violet) are added. ③ The sequence passes through <span class="m">L</span> Transformer encoder layers, each consisting of pre-norm multi-head self-attention (MHSA) and an MLP, both with residual connections. ④ The output at the [CLS] position is fed to an MLP head to give the class prediction <span class="m">ŷ</span>. The red path traces the information flow of [CLS].</div>
+
+  <script type="application/json" class="dg-edges-data">
+  [
+    {"from": "img", "to": "patches", "fromSide": "b", "toSide": "t", "tone": "blue"},
+    {"from": "patches", "to": "projw", "fromSide": "r", "toSide": "l", "tone": "amber"},
+    {"from": "projw", "to": "tokrow1", "fromSide": "r", "toSide": "l", "fromAt": 0.22, "tone": "amber", "snap": false},
+    {"from": "tokens", "to": "enc", "fromSide": "r", "toSide": "l", "tone": "amber"},
+    {"from": "j1", "to": "n1", "fromSide": "r", "toSide": "l"},
+    {"from": "n1", "to": "mha", "fromSide": "r", "toSide": "l"},
+    {"from": "mha", "to": "a1", "fromSide": "r", "toSide": "l"},
+    {"from": "j1", "to": "a1", "fromSide": "t", "toSide": "t", "loop": 30},
+    {"from": "a1", "to": "j2", "fromSide": "r", "toSide": "l", "arrow": "none", "gap": 0},
+    {"from": "j2", "to": "n2", "fromSide": "r", "toSide": "l"},
+    {"from": "n2", "to": "mlp", "fromSide": "r", "toSide": "l"},
+    {"from": "mlp", "to": "a2", "fromSide": "r", "toSide": "l"},
+    {"from": "j2", "to": "a2", "fromSide": "t", "toSide": "t", "loop": 30},
+    {"from": "enc", "to": "clsout", "fromSide": "r", "toSide": "l", "tone": "rose"},
+    {"from": "clsout", "to": "head", "fromSide": "b", "toSide": "t", "tone": "rose"},
+    {"from": "head", "to": "yhat", "fromSide": "b", "toSide": "t", "tone": "rose"}
+  ]
+  </script>
+</div>
+<script src="diagram-kit/diagram.js"></script>
+</body></html>

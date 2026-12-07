@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Message passing neural network (conference style, AI4S)</title>
+<link rel="stylesheet" href="diagram-kit/diagram.css">
+<style>
+  body { margin: 0; }
+  .dg { width: 183mm; }
+  .flow { display: flex; align-items: stretch; gap: 16px; }
+  .stage { display: flex; flex-direction: column; align-items: center; }
+  .stage-head { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--ink); margin-bottom: 10px; white-space: nowrap; height: 18px; }
+  .stage-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .tiny { font-size: 9px; color: var(--muted); text-align: center; white-space: nowrap; position: relative; z-index: 1; line-height: 1.35; }
+  .ill { --s: 58px; }
+  .feat { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; z-index: 1; }
+  .mp { --hl-pad: 30px 12px 12px; display: flex; align-items: center; gap: 14px; }
+  .mp .col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .mp .node { min-height: 30px; padding: 4px 8px; }
+  .eq { font-size: 9.5px; color: var(--text); line-height: 1.6; position: relative; z-index: 1; white-space: nowrap; }
+  .Tx { position: absolute; right: 12px; bottom: 6px; font-size: 11px; font-weight: 700; color: var(--c); }
+  .out { font-size: 12px; color: var(--ink); position: relative; z-index: 1; }
+</style>
+</head><body>
+<div class="dg conf">
+  <div class="flow">
+    <div class="stage">
+      <div class="stage-head"><span class="step t-teal">1</span>Molecule</div>
+      <div class="stage-body">
+        <div class="ill t-teal" data-illus="molecule" id="mol"></div>
+        <div class="tiny">SMILES / 3D conformer</div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-head"><span class="step t-amber">2</span>Graph</div>
+      <div class="stage-body">
+        <div class="feat" id="feat">
+          <div class="bank">
+            <div class="vec" data-n="6" data-tone="amber" data-seed="2"></div><div class="vec" data-n="6" data-tone="amber" data-seed="4"></div>
+            <div class="vec" data-n="6" data-tone="amber" data-seed="6"></div><div class="vec" data-n="6" data-tone="amber" data-seed="8"></div>
+            <div class="vec" data-n="6" data-tone="amber" data-seed="9"></div>
+          </div>
+          <div class="tiny">atoms <span class="m">h<sub>v</sub><sup>0</sup></span></div>
+          <div class="vec h" data-n="6" data-tone="slate" data-seed="5"></div>
+          <div class="tiny">bonds <span class="m">e<sub>vw</sub></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage" style="flex:1">
+      <div class="stage-head"><span class="step t-violet">3</span>Message passing</div>
+      <div class="stage-body" style="align-items:stretch">
+        <div class="hl t-violet mp" id="mp">
+          <span class="hl-title">MPNN layer</span>
+          <div class="col">
+            <div class="ill t-violet" data-illus="mpnn" style="--s:62px"></div>
+            <div class="tiny">neighbours <span class="m">w</span> ∈ <span class="m">N</span>(<span class="m">v</span>) → <span class="m">v</span></div>
+          </div>
+          <div class="col" style="gap:10px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="node t-violet" id="msg"><span class="tx"><span class="nm">Message <span class="m">M<sub>t</sub></span></span><span class="ds">edge network</span></span></div>
+              <span class="op" id="sum">Σ</span>
+              <div class="node t-blue" id="upd"><span class="tx"><span class="nm">Update <span class="m">U<sub>t</sub></span></span><span class="ds">GRU</span></span></div>
+            </div>
+            <div class="eq"><span class="m">m<sub>v</sub><sup>t+1</sup></span> = Σ<sub><span class="m">w</span>∈<span class="m">N</span>(<span class="m">v</span>)</sub> <span class="m">M<sub>t</sub></span>(<span class="m">h<sub>v</sub><sup>t</sup></span>, <span class="m">h<sub>w</sub><sup>t</sup></span>, <span class="m">e<sub>vw</sub></span>)<br><span class="m">h<sub>v</sub><sup>t+1</sup></span> = <span class="m">U<sub>t</sub></span>(<span class="m">h<sub>v</sub><sup>t</sup></span>, <span class="m">m<sub>v</sub><sup>t+1</sup></span>)</div>
+          </div>
+          <span class="Tx">× <span class="m">T</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-head"><span class="step t-rose">4</span>Readout</div>
+      <div class="stage-body">
+        <div class="node t-rose" id="ro"><span class="tx"><span class="nm">Readout <span class="m">R</span></span><span class="ds">set2set</span></span></div>
+        <div class="node t-rose" id="mlp"><span class="tx"><span class="nm">MLP</span></span></div>
+        <div class="out" id="y"><span class="m">ŷ</span></div>
+        <div class="tiny">e.g. HOMO–LUMO gap</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="caption"><b>Figure 3.</b>&#160;&#160;Molecular property prediction with a message passing neural network (MPNN), redrawn after Gilmer et al., ICML 2017; feature colour blocks are illustrative. ① Input molecule. ② The molecular graph is built: atoms and bonds are encoded as node features <span class="m">h<sub>v</sub></span> and edge features <span class="m">e<sub>vw</sub></span>. ③ In each layer, node <span class="m">v</span> aggregates messages <span class="m">M<sub>t</sub></span> from its neighbours <span class="m">w</span> and updates its state with the update function <span class="m">U<sub>t</sub></span> (GRU); this is repeated <span class="m">T</span> times. ④ The readout function <span class="m">R</span> pools all node states into a molecular representation, and an MLP outputs the property prediction <span class="m">ŷ</span> (e.g. the HOMO–LUMO gap in QM9).</div>
+
+  <script type="application/json" class="dg-edges-data">
+  [
+    {"from": "mol", "to": "feat", "fromSide": "r", "toSide": "l", "tone": "teal"},
+    {"from": "feat", "to": "mp", "fromSide": "r", "toSide": "l", "tone": "amber"},
+    {"from": "msg", "to": "sum", "fromSide": "r", "toSide": "l"},
+    {"from": "sum", "to": "upd", "fromSide": "r", "toSide": "l"},
+    {"from": "upd", "to": "msg", "fromSide": "t", "toSide": "t", "loop": 16, "tone": "violet", "label": "hᵗ⁺¹"},
+    {"from": "mp", "to": "ro", "fromSide": "r", "toSide": "l", "tone": "violet"},
+    {"from": "ro", "to": "mlp", "fromSide": "b", "toSide": "t", "tone": "rose"},
+    {"from": "mlp", "to": "y", "fromSide": "b", "toSide": "t", "tone": "rose"}
+  ]
+  </script>
+</div>
+<script src="diagram-kit/diagram.js"></script>
+</body></html>

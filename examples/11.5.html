@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<title>单细胞测序流程（期刊插画风）</title>
+<link rel="stylesheet" href="diagram-kit/diagram.css">
+<style>
+  body { margin: 0; }
+  .dg { width: 183mm; }
+  .story { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .zone { display: flex; flex-direction: column; }
+  .zone-head { display: flex; align-items: center; gap: 6px; }
+  .pair { flex: 1; display: flex; align-items: center; justify-content: space-evenly; gap: 16px; padding-top: 6px; }
+  .ill { --s: 54px; }
+  .ill.big { --s: 70px; }
+  .legend-types { display: flex; flex-direction: column; gap: 3px; font-size: 9px; color: var(--text); }
+  .legend-types span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .legend-types i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .takeaway { margin-top: 12px; display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+  .takeaway .bar { flex: 1; height: 6px; border-radius: 3px;
+    background: linear-gradient(90deg, #C7475E 0 25%, #2F6DB5 25% 50%, #7457B3 50% 75%, #3F9145 75% 100%); opacity: 0.85; }
+  .takeaway .txt { font-size: 10px; font-weight: 650; color: var(--ink); white-space: nowrap; }
+</style>
+</head><body>
+<div class="dg illus">
+  <div class="story">
+
+    <div class="zone t-rose" id="z1">
+      <div class="zone-head"><span class="step">1</span>样本制备</div>
+      <div class="pair">
+        <div class="ill t-rose" data-illus="tissue" id="i1"><span class="cap">组织样本</span></div>
+        <div class="ill t-rose" data-illus="cells" id="i2"><span class="cap">单细胞悬液<span class="sub">酶解解离</span></span></div>
+      </div>
+    </div>
+
+    <div class="zone t-blue" id="z2">
+      <div class="zone-head"><span class="step">2</span>捕获与测序</div>
+      <div class="pair">
+        <div class="ill t-blue" data-illus="droplet" id="i3"><span class="cap">液滴包裹<span class="sub">细胞 + 条码微珠</span></span></div>
+        <div class="ill t-blue" data-illus="sequencer" id="i4"><span class="cap">高通量测序<span class="sub">建库上机</span></span></div>
+      </div>
+    </div>
+
+    <div class="zone t-violet" id="z3">
+      <div class="zone-head"><span class="step">3</span>数据分析</div>
+      <div class="pair">
+        <div class="ill t-violet" data-illus="matrix" id="i5"><span class="cap">表达矩阵<span class="sub">基因 × 细胞</span></span></div>
+        <div class="ill t-violet" data-illus="clusters" id="i6"><span class="cap">降维与聚类<span class="sub">UMAP</span></span></div>
+      </div>
+    </div>
+
+    <div class="zone t-green" id="z4">
+      <div class="zone-head"><span class="step">4</span>生物学解读</div>
+      <div class="pair">
+        <div class="ill t-green big" data-illus="celltypes" id="i7"><span class="cap">细胞类型注释</span></div>
+        <div class="legend-types">
+          <span><i style="background:#2F6DB5"></i>T 细胞</span>
+          <span><i style="background:#D9772B"></i>巨噬细胞</span>
+          <span><i style="background:#3F9145"></i>上皮细胞</span>
+          <span><i style="background:#C7475E"></i>成纤维细胞</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="takeaway"><span class="txt">从组织到细胞图谱</span><span class="bar"></span><span class="txt">逐细胞解析组成与状态</span></div>
+
+  <div class="caption"><b>图 5</b>　基于液滴的单细胞转录组测序（scRNA-seq）典型流程示意。① 组织经酶解解离为单细胞悬液；② 微流控系统将单个细胞与带条形码的微珠共同包裹在液滴中，逆转录后构建文库并高通量测序；③ 根据条形码将读段归属到细胞，得到“基因 × 细胞”表达矩阵，经标准化、降维（如 UMAP）与聚类；④ 依据标志基因对细胞簇进行类型注释。图中细胞类型与聚类结果为示意。</div>
+
+  <script type="application/json" class="dg-edges-data">
+  [
+    {"from": "i1", "to": "i2", "fromSide": "r", "toSide": "l", "tone": "rose"},
+    {"from": "z1", "to": "z2", "fromSide": "r", "toSide": "l", "tone": "slate", "width": 2.2},
+    {"from": "i3", "to": "i4", "fromSide": "r", "toSide": "l", "tone": "blue"},
+    {"from": "z2", "to": "z3", "fromSide": "r", "toSide": "l", "tone": "slate", "width": 2.2},
+    {"from": "i5", "to": "i6", "fromSide": "r", "toSide": "l", "tone": "violet"},
+    {"from": "z3", "to": "z4", "fromSide": "r", "toSide": "l", "tone": "slate", "width": 2.2}
+  ]
+  </script>
+</div>
+<script src="diagram-kit/diagram.js"></script>
+</body></html>
