@@ -5,8 +5,8 @@
 **用 Web 技术绘制出版级科研图的 Agent Skill**<br>
 *An Agent Skill for publication-quality research figures built with web technology*
 
-[![License: MIT](https://img.shields.io/github/license/lyz9273/sci-web-figure)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/lyz9273/sci-web-figure)](https://github.com/lyz9273/sci-web-figure/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Release](https://img.shields.io/badge/release-v1.0.0-informational)](https://github.com/lyz9273/sci-web-figure/releases)
 ![Node.js ≥ 18](https://img.shields.io/badge/node-%E2%89%A518-339933)
 ![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-6f42c1)
 
